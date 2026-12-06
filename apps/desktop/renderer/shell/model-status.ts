@@ -1,3 +1,4 @@
+import { translate, type Translate } from '../i18n/translate';
 // 转写模型状态到提示条的纯映射。就绪时不打扰用户；其余状态给出明确的下一步。
 import type { ModelStatus } from '@shared/contracts';
 import { describeError } from '../ui/errors';
@@ -19,7 +20,10 @@ export function formatBytes(bytes: number): string {
   return `${Math.round(bytes / MB)} MB`;
 }
 
-export function deriveModelBanner(status: ModelStatus | null): ModelBannerView | null {
+export function deriveModelBanner(
+  status: ModelStatus | null,
+  t: Translate = translate.bind(null, 'zh'),
+): ModelBannerView | null {
   if (!status || status.state === 'ready') return null;
   const size = formatBytes(status.totalBytes);
   switch (status.state) {
@@ -28,15 +32,16 @@ export function deriveModelBanner(status: ModelStatus | null): ModelBannerView |
         ? {
             tone: 'info',
             title: '转写模型尚未下载',
-            detail: `首次转写需要下载约 ${size} 的本地模型。音频不会离开这台电脑。`,
+            detail: t('首次转写需要下载约 {p0} 的本地模型。音频不会离开这台电脑。', { p0: size }),
             progress: null,
             action: { kind: 'download', label: '下载' },
           }
         : {
             tone: 'error',
             title: '找不到转写模型',
-            detail:
+            detail: t(
               '当前设置的模型不在内置清单中，请把完整的模型文件夹放进应用数据目录的 models 文件夹。',
+            ),
             progress: null,
             action: null,
           };
@@ -46,7 +51,11 @@ export function deriveModelBanner(status: ModelStatus | null): ModelBannerView |
       return {
         tone: 'info',
         title: '正在下载转写模型',
-        detail: `${Math.floor(progress * 100)}% · ${formatBytes(status.downloadedBytes)} / ${size}。下载完成后会自动开始转写。`,
+        detail: t('{p0}% · {p1} / {p2}。下载完成后会自动开始转写。', {
+          p0: Math.floor(progress * 100),
+          p1: formatBytes(status.downloadedBytes),
+          p2: size,
+        }),
         progress,
         action: { kind: 'cancel', label: '取消' },
       };
@@ -55,7 +64,7 @@ export function deriveModelBanner(status: ModelStatus | null): ModelBannerView |
       return {
         tone: 'error',
         title: '转写模型下载失败',
-        detail: describeError(status.error),
+        detail: t(describeError(status.error)),
         progress: null,
         action: { kind: 'download', label: '重试' },
       };

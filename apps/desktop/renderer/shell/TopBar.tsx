@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 // 顶栏：窗口拖动区，也是应用的身份条。左侧是产品名，右侧是会议库/转写/设置。
 // 会议标题在文档里，不在顶栏重复。
 import type { ReactElement } from 'react';
@@ -21,17 +22,18 @@ export function TopBar({
   onToggleDrawer,
   onOpenSettings,
 }: TopBarProps): ReactElement {
+  const { t } = useI18n();
   return (
     <header className="topbar">
       <span className="brand">Turnnote</span>
       <button
         type="button"
         className="key key-icon key-quiet topbar-library"
-        aria-label="会议库"
+        aria-label={t('会议库')}
         aria-expanded={libraryOpen}
         aria-controls="meeting-library"
         aria-keyshortcuts={shortcutAria('\\')}
-        data-tip="会议库"
+        data-tip={t('会议库')}
         onClick={onToggleLibrary}
       >
         <Icon name="sidebar" />
@@ -41,11 +43,11 @@ export function TopBar({
           <button
             type="button"
             className="key key-icon key-quiet"
-            aria-label="转写"
+            aria-label={t('转写')}
             aria-pressed={drawerOpen}
             aria-controls="transcript-drawer"
             aria-keyshortcuts={shortcutAria('j')}
-            data-tip="转写"
+            data-tip={t('转写')}
             data-tip-align="end"
             onClick={onToggleDrawer}
           >
@@ -55,9 +57,9 @@ export function TopBar({
         <button
           type="button"
           className="key key-icon key-quiet"
-          aria-label="设置"
+          aria-label={t('设置')}
           aria-keyshortcuts={shortcutAria(',')}
-          data-tip="设置"
+          data-tip={t('设置')}
           data-tip-align="end"
           onClick={onOpenSettings}
         >

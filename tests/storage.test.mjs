@@ -833,3 +833,48 @@ test('a pending deletion survives a restart: hidden from list, then completed on
   for (const meeting of reopened.getDeleted()) await second.meetings.delete(meeting.id);
   assert.deepEqual(reopened.getDeleted(), []);
 });
+
+test('v6 settings migrate to Chinese UI without changing existing settings or meetings', (t) => {
+  const { databasePath, audioDirectory, close } = fixture(t);
+  close();
+  // 创建真实旧版 schema，避免用最新库伪装升级路径。
+  const oldPath = join(dirname(databasePath), 'v6.db');
+  const db = new Database(oldPath);
+  migrate(db, migrations.slice(0, 6));
+  db.prepare('INSERT OR REPLACE INTO app_settings VALUES(?, ?)').run(
+    'transcriptionLanguage',
+    '"en"',
+  );
+  db.prepare('INSERT OR REPLACE INTO app_settings VALUES(?, ?)').run('noteModel', '"custom-model"');
+  db.prepare(
+    "INSERT INTO meetings(id,title,status,created_at,updated_at) VALUES(?,?,'created',?,?)",
+  ).run('existing-v6', '保留已有会议', '2026-01-01', '2026-01-01');
+  db.close();
+
+  const upgraded = using(t, new MeetingStore(oldPath, audioDirectory));
+  assert.equal(upgraded.get('existing-v6').title, '保留已有会议');
+  assert.equal(upgraded.getSettings().uiLanguage, 'zh');
+  assert.equal(upgraded.getSettings().transcriptionLanguage, 'en');
+  assert.equal(upgraded.getSettings().noteModel, 'custom-model');
+  const meeting = upgraded.create('会议内容保持原文');
+  const before = upgraded.getSettings();
+  const saved = upgraded.updateSettings({ uiLanguage: 'en' });
+  assert.deepEqual(saved, { ...before, uiLanguage: 'en' });
+  assert.deepEqual(upgraded.get(meeting.id), meeting);
+
+  const reopened = using(t, new MeetingStore(oldPath, audioDirectory));
+  assert.equal(reopened.getSettings().uiLanguage, 'en');
+  assert.deepEqual(reopened.get(meeting.id), meeting);
+  for (const uiLanguage of ['auto', 'fr', null, undefined, 'en-US']) {
+    assert.throws(
+      () => reopened.updateSettings({ uiLanguage, noteModel: 'changed' }),
+      errorCode('INVALID_INPUT'),
+    );
+    assert.deepEqual(reopened.getSettings(), saved);
+  }
+  const raw = using(t, new Database(oldPath));
+  assert.throws(
+    () => raw.prepare('INSERT INTO app_settings VALUES(?,?)').run('unknown', 'true'),
+    /CHECK/,
+  );
+});
