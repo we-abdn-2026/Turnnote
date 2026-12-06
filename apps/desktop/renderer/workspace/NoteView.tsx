@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 // 纪要阅读视图：像剪辑决定表一样，每条决策和行动项都带可定位的入点时间码。
 import { Fragment, type ReactElement } from 'react';
 import type { MeetingNote, TranscriptSegment } from '@shared/contracts';
@@ -23,10 +24,11 @@ function SourceCue({
   segments: TranscriptSegment[];
   onCue(timestampMs: number): void;
 }): ReactElement {
+  const { t } = useI18n();
   if (timestampMs === undefined) {
     return (
-      <span className="note-nosource" title="没有可核对的来源时间，请对照转写人工确认">
-        无来源
+      <span className="note-nosource" title={t('没有可核对的来源时间，请对照转写人工确认')}>
+        {t('无来源')}
       </span>
     );
   }
@@ -36,8 +38,8 @@ function SourceCue({
     <button
       type="button"
       className="cue"
-      aria-label={`定位到转写 ${code}`}
-      data-tip={found ? '定位到转写中的来源' : '转写中没有这个时间点'}
+      aria-label={t('定位到转写 {p0}', { p0: code })}
+      data-tip={found ? t('定位到转写中的来源') : t('转写中没有这个时间点')}
       disabled={!found}
       onClick={() => onCue(timestampMs)}
     >
@@ -59,6 +61,7 @@ export function NoteView({
   /** 转写里正被悬停的行入点；引用它的条目显示为关联状态 */
   linkedMs: number | null;
 }): ReactElement {
+  const { t } = useI18n();
   const linked = (timestampMs: number | undefined): string | undefined =>
     linkedMs !== null && timestampMs === linkedMs ? 'true' : undefined;
   return (
@@ -68,10 +71,10 @@ export function NoteView({
           <span className="note-badge" aria-hidden="true">
             <Icon name="sparkles" size={14} />
           </span>
-          摘要
+          {t('摘要')}
         </h4>
         <p>
-          {(note.summary.trim() || '未填写').split('\n').map((paragraph, index) => (
+          {(note.summary.trim() || t('未填写')).split('\n').map((paragraph, index) => (
             <Fragment key={index}>
               {index > 0 && '\n'}
               <span className="para">{paragraph}</span>
@@ -85,16 +88,16 @@ export function NoteView({
           <span className="note-badge" aria-hidden="true">
             <Icon name="tag" size={14} />
           </span>
-          关键主题
+          {t('关键主题')}
         </h4>
         {note.keyTopics.length > 0 ? (
-          <ul className="note-topics" aria-label="关键主题">
+          <ul className="note-topics" aria-label={t('关键主题')}>
             {note.keyTopics.map((topic, index) => (
-              <li key={`${index}-${topic}`}>{topic.trim() || '未指定'}</li>
+              <li key={`${index}-${topic}`}>{topic.trim() || t('未指定')}</li>
             ))}
           </ul>
         ) : (
-          <p className="note-empty">未指定</p>
+          <p className="note-empty">{t('未指定')}</p>
         )}
       </section>
 
@@ -103,23 +106,23 @@ export function NoteView({
           <span className="note-badge" aria-hidden="true">
             <Icon name="check" size={14} />
           </span>
-          决策
+          {t('决策')}
         </h4>
         {note.decisions.length > 0 ? (
-          <ol className="note-list edl" aria-label="决策">
+          <ol className="note-list edl" aria-label={t('决策')}>
             {note.decisions.map((decision, index) => (
               <li
                 className="edl-row"
                 data-linked={linked(decision.timestampMs)}
                 key={`${index}-${decision.timestampMs ?? 'no-time'}`}
               >
-                <span className="note-item-text">{decision.text.trim() || '未指定'}</span>
+                <span className="note-item-text">{decision.text.trim() || t('未指定')}</span>
                 <SourceCue timestampMs={decision.timestampMs} segments={segments} onCue={onCue} />
               </li>
             ))}
           </ol>
         ) : (
-          <p className="note-empty">未指定</p>
+          <p className="note-empty">{t('未指定')}</p>
         )}
       </section>
 
@@ -128,18 +131,18 @@ export function NoteView({
           <span className="note-badge" aria-hidden="true">
             <Icon name="help" size={14} />
           </span>
-          未决问题
+          {t('未决问题')}
         </h4>
         {note.openQuestions.length > 0 ? (
-          <ol className="note-list edl" aria-label="未决问题">
+          <ol className="note-list edl" aria-label={t('未决问题')}>
             {note.openQuestions.map((question, index) => (
               <li className="edl-row" key={`${index}-${question}`}>
-                <span className="note-item-text">{question.trim() || '未指定'}</span>
+                <span className="note-item-text">{question.trim() || t('未指定')}</span>
               </li>
             ))}
           </ol>
         ) : (
-          <p className="note-empty">未指定</p>
+          <p className="note-empty">{t('未指定')}</p>
         )}
       </section>
 
@@ -148,10 +151,10 @@ export function NoteView({
           <span className="note-badge" aria-hidden="true">
             <Icon name="list" size={14} />
           </span>
-          行动项
+          {t('行动项')}
         </h4>
         {note.actionItems.length > 0 ? (
-          <ol className="note-list note-action-list edl" aria-label="行动项">
+          <ol className="note-list note-action-list edl" aria-label={t('行动项')}>
             {note.actionItems.map((item, index) => (
               <li
                 className="note-action edl-row"
@@ -159,20 +162,20 @@ export function NoteView({
                 key={`${index}-${item.timestampMs ?? 'no-time'}`}
               >
                 <div className="note-action-main">
-                  <span className="note-item-text">{item.task.trim() || '未指定'}</span>
+                  <span className="note-item-text">{item.task.trim() || t('未指定')}</span>
                   <SourceCue timestampMs={item.timestampMs} segments={segments} onCue={onCue} />
                 </div>
                 <dl className="note-action-meta">
                   <div>
-                    <dt>负责人</dt>
+                    <dt>{t('负责人')}</dt>
                     <dd data-unspecified={isUnspecified(item.owner) ? 'true' : undefined}>
-                      {displayNoteValue(item.owner)}
+                      {isUnspecified(item.owner) ? t('未指定') : item.owner.trim()}
                     </dd>
                   </div>
                   <div>
-                    <dt>截止时间</dt>
+                    <dt>{t('截止时间')}</dt>
                     <dd data-unspecified={isUnspecified(item.dueDate) ? 'true' : undefined}>
-                      {displayNoteValue(item.dueDate)}
+                      {isUnspecified(item.dueDate) ? t('未指定') : item.dueDate.trim()}
                     </dd>
                   </div>
                 </dl>
@@ -180,7 +183,7 @@ export function NoteView({
             ))}
           </ol>
         ) : (
-          <p className="note-empty">未指定</p>
+          <p className="note-empty">{t('未指定')}</p>
         )}
       </section>
     </article>

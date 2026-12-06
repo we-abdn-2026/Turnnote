@@ -106,6 +106,9 @@ export { startCapture } from '../../apps/desktop/renderer/audio/capture';
 export { createCaptureRecording } from '../../apps/desktop/renderer/audio/meeting-recording';
 export { createMockRecording } from '../../apps/desktop/renderer/mock/mock-recording';
 export { App } from '../../apps/desktop/renderer/App';
+export { I18nProvider } from '../../apps/desktop/renderer/i18n';
+export { english } from '../../apps/desktop/renderer/i18n/catalog';
+export { translate, message } from '../../apps/desktop/renderer/i18n/translate';
 
 export { checkPackagedSidecar, runPackagingSmoke } from '../../apps/desktop/main/packaging-smoke';
 

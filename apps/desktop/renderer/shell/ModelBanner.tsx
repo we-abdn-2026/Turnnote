@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 // 转写模型下载提示：悬浮在窗口右下角，不改变页面布局。就绪后消失。
 import { useEffect, useState, type ReactElement } from 'react';
 import type { ModelStatus, TurnnoteApi } from '@shared/contracts';
@@ -33,12 +34,13 @@ export function ModelBanner({
   api: TurnnoteApi;
   status: ModelStatus | null;
 }): ReactElement | null {
+  const { t } = useI18n();
   // 操作错误只属于发生时的状态；状态一变（开始下载、完成、失败）它就不再显示
   const [failure, setFailure] = useState<{ state: string | undefined; message: string } | null>(
     null,
   );
   const error = failure && failure.state === status?.state ? failure.message : null;
-  const view = deriveModelBanner(status);
+  const view = deriveModelBanner(status, t);
   if (!view) return null;
 
   async function act(kind: 'download' | 'cancel'): Promise<void> {
@@ -60,19 +62,19 @@ export function ModelBanner({
       role={view.tone === 'error' ? 'alert' : 'status'}
       aria-live="polite"
     >
-      <strong>{view.title}</strong>
+      <strong>{t(view.title)}</strong>
       <p>{view.detail}</p>
       {view.progress !== null && (
-        <progress aria-label="转写模型下载进度" max={1} value={view.progress} />
+        <progress aria-label={t('转写模型下载进度')} max={1} value={view.progress} />
       )}
-      {error && <p className="model-banner-error">{error}</p>}
+      {error && <p className="model-banner-error">{t(error)}</p>}
       {view.action && (
         <button
           type="button"
           className={`key ${view.action.kind === 'download' ? 'key-primary' : 'key-quiet'}`}
           onClick={() => void act(view.action!.kind)}
         >
-          {view.action.label}
+          {t(view.action.label)}
         </button>
       )}
     </aside>

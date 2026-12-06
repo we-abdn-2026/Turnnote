@@ -69,6 +69,7 @@ export const noteModelSchema = z
   .regex(/^[a-zA-Z0-9][a-zA-Z0-9._:/@+-]*$/)
   .refine((value) => !value.includes('..'));
 export const settingsSchema = z.strictObject({
+  uiLanguage: z.enum(['zh', 'en']),
   microphoneDeviceId: z.string().min(1).max(256).nullable(),
   includeSystemAudio: z.boolean(),
   transcriptionModel: modelSchema,
@@ -84,6 +85,7 @@ export const settingsPatchSchema = settingsSchema
   .partial()
   .refine((patch) => Object.values(patch).every((value) => value !== undefined));
 export const defaultSettings: AppSettings = {
+  uiLanguage: 'zh',
   microphoneDeviceId: null,
   includeSystemAudio: true,
   transcriptionModel: 'small',

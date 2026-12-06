@@ -171,7 +171,7 @@
 
 .settings-row {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: minmax(72px, min-content) minmax(0, 1fr);
   align-items: start;
   gap: var(--s-2);
   font-size: var(--t-ui);
@@ -202,6 +202,49 @@
 
 .settings-inline .field {
   flex: 1 1 100%;
+}
+
+/* 语言切换沿用玻璃与蓝色选中态；两种语言名称始终使用各自的写法。 */
+.language-switch {
+  display: flex;
+  align-self: center;
+  gap: var(--s-1);
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--edge-line);
+  border-radius: var(--r-pill);
+  background: var(--glass);
+  box-shadow: var(--shadow-key);
+}
+
+.language-switch .key {
+  min-width: 72px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.language-switch .key[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-key);
+}
+
+@media (max-width: 479px) {
+  .settings-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+
+  .settings-row > label,
+  .settings-row > span {
+    min-height: 24px;
+  }
+
+  .key-status {
+    margin-left: 0;
+  }
 }
 
 .key-status {

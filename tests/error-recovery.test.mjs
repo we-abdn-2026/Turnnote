@@ -184,7 +184,7 @@ test('migration rewrites every legacy AI code and preserves content; unknown sto
   const { root, path, db } = oldDatabase(t);
   const store = new MeetingStore(path, root);
   t.after(() => store.close());
-  assert.equal(db.pragma('user_version', { simple: true }), 6);
+  assert.equal(db.pragma('user_version', { simple: true }), migrations.length);
   for (const [old, current] of Object.entries({ ...legacyCodes, FUTURE_ERROR: 'INTERNAL' })) {
     const meeting = store.get(old);
     assert.equal(meeting.status, 'failed');
