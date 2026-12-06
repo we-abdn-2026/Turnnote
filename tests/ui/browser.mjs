@@ -172,12 +172,9 @@ export async function startBrowser() {
       });
       await page.send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_SCRIPT });
       await page.send('Page.navigate', { url });
-      await page.waitFor(
-        'window.__ui?.api && !!document.querySelector("[aria-label=录音工作区]")',
-        {
-          timeout: 15000,
-        },
-      );
+      await page.waitFor('window.__ui?.api && !!document.querySelector(".workspace")', {
+        timeout: 15000,
+      });
       return page;
     },
     // 任一步失败也要完成其余清理，避免残留的 Vite 服务让测试进程无法退出

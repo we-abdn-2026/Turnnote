@@ -106,11 +106,11 @@ SQLite 数据库，使用 `better-sqlite3`，存储路径 `userData/turnnote.db`
 | key | TEXT | PRIMARY KEY |
 | value | TEXT | NOT NULL |
 
-key 白名单：microphoneDeviceId、includeSystemAudio、transcriptionModel、transcriptionLanguage、noteProvider、noteModel。value 为 JSON；未知字段（包括 API Key）在共享 schema 和 SQL CHECK 两层拒绝。API Key 按 provider 分存于 `CredentialStore`（#16），不进此表。v3 迁移将历史 `deepseekModel` 重命名为 `noteModel`，并补默认 `noteProvider=deepseek`。
+key 白名单：microphoneDeviceId、includeSystemAudio、transcriptionModel、transcriptionLanguage、noteProvider、noteModel、uiLanguage。value 为 JSON；未知字段（包括 API Key）在共享 schema 和 SQL CHECK 两层拒绝。API Key 按 provider 分存于 `CredentialStore`（#16），不进此表。v3 迁移将历史 `deepseekModel` 重命名为 `noteModel`，并补默认 `noteProvider=deepseek`。v7 扩展白名单并将旧库的 `uiLanguage` 初始化为 `zh`；应用 schema 只接受 `zh` / `en`，与转写语言独立。
 
 ## 迁移
 
-`PRAGMA user_version` 追踪 schema 版本。正式迁移在 `apps/desktop/main/storage/migrations/`：001_initial 建立六表，002_job_lifecycle 增加录音和取消任务、生成版本基线、活动任务和音频唯一索引。当前版本为 2。
+`PRAGMA user_version` 追踪 schema 版本。正式迁移在 `apps/desktop/main/storage/migrations/`：当前版本为 7，新增 `007_ui_language` 扩展设置白名单并保留原有设置。
 
 Main 获取 IMMEDIATE 写锁后读取版本，将所有待执行迁移整批原子提交。任一步失败回滚数据、schema 与 user_version；高于当前应用的数据库版本拒绝打开，不降级或重建。SQL 通过 ?raw 打包进 Main，测试构建同样读取正式 SQL。
 

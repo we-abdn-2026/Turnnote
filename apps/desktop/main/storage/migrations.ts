@@ -5,6 +5,7 @@ import noteProviderSql from './migrations/003_note_provider_settings.sql?raw';
 import providersSql from './migrations/004_providers_and_note_origin.sql?raw';
 import recordingPartsSql from './migrations/005_recording_parts.sql?raw';
 import providerErrorCodesSql from './migrations/006_provider_error_codes.sql?raw';
+import uiLanguageSql from './migrations/007_ui_language.sql?raw';
 
 export interface Migration {
   version: number;
@@ -17,6 +18,7 @@ export const migrations: readonly Migration[] = [
   { version: 4, sql: providersSql },
   { version: 5, sql: recordingPartsSql },
   { version: 6, sql: providerErrorCodesSql },
+  { version: 7, sql: uiLanguageSql },
 ];
 
 export function migrate(db: Database.Database, steps: readonly Migration[] = migrations): void {
