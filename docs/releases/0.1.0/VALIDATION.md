@@ -47,9 +47,19 @@ The three downloaded ZIP files matched the recorded sizes and digests and passed
 
 | Local environment | Observed result | Remaining check |
 | --- | --- | --- |
-| Apple Silicon, macOS 27.0.1 | Extracted worker passed ping, fake mode and real tiny-model inference on the same fixture. The disk image could not be mounted in this session. The extracted desktop process exited with SIGABRT during AppKit registration before producing its report. | Repeat the mounted installation, normal launch, quit and removal in an interactive desktop session. Record the result before diagnosing a product defect. |
+| Apple Silicon, macOS 27.0.1 | The extracted worker passed ping, fake mode and real tiny-model inference. Finder mounted the verified arm64 DMG. The installed app launched after ejecting the image. See the interactive results below. | Repeat with a fresh profile and verify removal separately. |
 | Intel Mac | Bundle metadata, x86_64 binaries and contents checked. | No independent Intel machine was available for an interactive test. |
 | Windows 11 x64 | The test device was identified, but the initial installer transfer was interrupted. A subsequent transfer could not be confirmed. | Verify the installer hash on the device before installation, startup and uninstall checks. |
+
+### Apple Silicon desktop check · 14 December 2026
+
+The earlier command-line session could not mount the image and the extracted desktop process aborted during AppKit registration. That failure did not recur when installing through Finder. The desktop test used an existing profile with a cached small model.
+
+1. Copy the app from the mounted image to Applications, eject the volume and launch the installed copy. The meeting library opened.
+2. Switch from Chinese to English, keep automatic language detection and import the repository fixture `tests/fixtures/sample-en.wav`. The app displayed 16 seconds and two transcript segments starting at 0 and 6 seconds. The project name and a speech recognition term differed from the reference. This verifies the workflow only.
+3. During one quit/reopen attempt the library showed an interruption notice. Reload did not resolve it. After confirming process exit and starting the installed copy again, English was still selected. Both timestamps and segment texts matched the pre-exit transcript. The interface was restored to Chinese.
+4. Save a manual summary for the sample meeting and export Markdown. The exported summary matched the saved text. AI generation was not tested.
+5. In a separate meeting with system audio disabled, the UI initially indicated recording while Stop was disabled and the WAV file remained at 44 bytes for over a minute. This state alone does not confirm microphone capture.
 
 ## Reproduce the file checks
 
