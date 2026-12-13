@@ -57,9 +57,9 @@ The earlier command-line session could not mount the image and the extracted des
 
 1. Copy the app from the mounted image to Applications, eject the volume and launch the installed copy. The meeting library opened.
 2. Switch from Chinese to English, keep automatic language detection and import the repository fixture `tests/fixtures/sample-en.wav`. The app displayed 16 seconds and two transcript segments starting at 0 and 6 seconds. The project name and a speech recognition term differed from the reference. This verifies the workflow only.
-3. During one quit/reopen attempt the library showed an interruption notice. Reload did not resolve it. After confirming process exit and starting the installed copy again, English was still selected. Both timestamps and segment texts matched the pre-exit transcript. The interface was restored to Chinese.
+3. During quit/reopen attempts the library showed an interruption notice. Reload did not resolve it. After confirming process exit and starting the installed copy again, English was still selected. Both timestamps and segment texts matched the pre-exit transcript. The interface was restored to Chinese.
 4. Save a manual summary for the sample meeting and export Markdown. The exported summary matched the saved text. AI generation was not tested.
-5. In a separate meeting with system audio disabled, the UI initially indicated recording while Stop was disabled and the WAV file remained at 44 bytes for over a minute. This state alone does not confirm microphone capture.
+5. In a separate meeting with system audio disabled, the UI initially indicated recording while Stop was disabled and the WAV file remained at 44 bytes for over a minute. After exiting, that meeting showed a recording failure. The system microphone switch was on when checked. A new microphone-only meeting recorded for about 29 seconds. The WAV grew during capture, Stop worked and transcription finished, but the transcript panel was empty. Speech input was uncontrolled. Repeat with a known spoken phrase before accepting live speech recognition. The sample meeting still contained its manual summary and both transcript segments after restart.
 
 ## Reproduce the file checks
 
