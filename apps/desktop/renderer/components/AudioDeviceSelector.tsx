@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Icon } from '../ui/icons';
 import type {
@@ -19,6 +20,7 @@ type LoadingState = 'loading' | 'loaded' | 'error';
 
 /** locked：录音进行中，设备选择只影响下一次录音，暂时锁定避免误解 */
 export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): ReactElement {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [permissions, setPermissions] = useState<CapturePermissions | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[] | null>(null);
@@ -100,8 +102,8 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
   if (loadingState === 'loading') {
     return (
       <div className="device-selector loading" aria-busy="true">
-        <h3>音频输入</h3>
-        <p className="status-line">加载设备设置...</p>
+        <h3>{t('音频输入')}</h3>
+        <p className="status-line">{t('加载设备设置...')}</p>
       </div>
     );
   }
@@ -109,16 +111,16 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
   if (loadingState === 'error' || !settings || !permissions) {
     return (
       <div className="device-selector error-state">
-        <h3>音频输入</h3>
+        <h3>{t('音频输入')}</h3>
         <div className="error-notice" role="alert">
-          <strong>加载失败</strong>
-          <p>{loadError?.message ?? LOAD_FAILED_MESSAGE}</p>
+          <strong>{t('加载失败')}</strong>
+          <p>{t(loadError?.message ?? LOAD_FAILED_MESSAGE)}</p>
           {loadError?.code === 'NOT_IMPLEMENTED' && (
-            <p>当前版本尚未提供该功能，暂时无法选择录音设备。</p>
+            <p>{t('当前版本尚未提供该功能，暂时无法选择录音设备。')}</p>
           )}
           <button type="button" onClick={handleRetry} className="key key-quiet retry-button">
             <Icon name="refresh" />
-            重试
+            {t('重试')}
           </button>
         </div>
       </div>
@@ -126,16 +128,16 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
   }
 
   const micPermission = permissions.microphone;
-  const view = deriveDeviceView(settings, permissions, devices, deviceError);
+  const view = deriveDeviceView(settings, permissions, devices, deviceError, t);
 
   return (
     <div className="device-selector" data-locked={locked ? 'true' : undefined}>
-      <h3>音频输入</h3>
+      <h3>{t('音频输入')}</h3>
 
       {saveError && (
         <div className="error-notice" role="alert">
-          <strong>保存失败</strong>
-          <p>{saveError}</p>
+          <strong>{t('保存失败')}</strong>
+          <p>{t(saveError)}</p>
         </div>
       )}
 
@@ -143,27 +145,27 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
         <div className="permission-notice" role="alert">
           {micPermission === 'denied' && (
             <>
-              <strong>麦克风权限被拒绝</strong>
-              <p>请在系统设置中允许 Turnnote 使用麦克风，然后重启应用。</p>
+              <strong>{t('麦克风权限被拒绝')}</strong>
+              <p>{t('请在系统设置中允许 Turnnote 使用麦克风，然后重启应用。')}</p>
               <button
                 type="button"
                 className="key key-quiet"
                 onClick={() => void openPermissionSettings('microphone')}
               >
-                打开系统设置
+                {t('打开系统设置')}
               </button>
             </>
           )}
           {micPermission === 'not-determined' && (
             <>
-              <strong>需要麦克风权限</strong>
-              <p>开始录音时系统会请求麦克风权限，授权后即可选择设备。</p>
+              <strong>{t('需要麦克风权限')}</strong>
+              <p>{t('开始录音时系统会请求麦克风权限，授权后即可选择设备。')}</p>
             </>
           )}
           {(micPermission === 'restricted' || micPermission === 'unknown') && (
             <>
-              <strong>无法访问麦克风</strong>
-              <p>请在系统设置中检查 Turnnote 的麦克风权限。</p>
+              <strong>{t('无法访问麦克风')}</strong>
+              <p>{t('请在系统设置中检查 Turnnote 的麦克风权限。')}</p>
             </>
           )}
         </div>
@@ -172,8 +174,8 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
       <div className="device-option">
         <label htmlFor="microphone-select">
           <Icon name="mic" />
-          <span className="visually-hidden">麦克风设备</span>
-          {!view.canSelectDevice && <span className="disabled-hint"> (需要权限)</span>}
+          <span className="visually-hidden">{t('麦克风设备')}</span>
+          {!view.canSelectDevice && <span className="disabled-hint"> {t(' (需要权限)')}</span>}
         </label>
         <div className="device-select-wrapper">
           <select
@@ -194,8 +196,8 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
               type="button"
               onClick={() => setScanKey((key) => key + 1)}
               className="key key-icon refresh-button"
-              aria-label="刷新设备列表"
-              data-tip="刷新设备列表"
+              aria-label={t('刷新设备列表')}
+              data-tip={t('刷新设备列表')}
               data-tip-align="end"
               disabled={locked}
             >
@@ -205,22 +207,22 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
         </div>
 
         {view.canSelectDevice && !view.scanned && (
-          <p className="status-line">正在检测音频设备...</p>
+          <p className="status-line">{t('正在检测音频设备...')}</p>
         )}
 
         {view.noDevices && (
           <p className="warning" role="status">
-            未检测到麦克风，录音将无法采集麦克风声音。请连接麦克风后点击刷新。
+            {t('未检测到麦克风，录音将无法采集麦克风声音。请连接麦克风后点击刷新。')}
           </p>
         )}
 
         {view.selectedMissing && (
           <p className="warning" role="status">
-            已选择的麦克风当前不可用。请重新连接该设备后点击刷新，或改选其他设备。
+            {t('已选择的麦克风当前不可用。请重新连接该设备后点击刷新，或改选其他设备。')}
           </p>
         )}
 
-        {deviceError && <p className="error">{deviceError}</p>}
+        {deviceError && <p className="error">{t(deviceError)}</p>}
       </div>
 
       <div className="device-option">
@@ -234,29 +236,34 @@ export function AudioDeviceSelector({ locked = false }: { locked?: boolean }): R
           />
           <span className="switch-track" aria-hidden="true" />
           <Icon name="speaker" />
-          <span>同时录制系统音频</span>
+          <span>{t('同时录制系统音频')}</span>
           <span className="switch-state" aria-hidden="true" />
         </label>
         {settings.includeSystemAudio && systemAudioBlocked(permissions) && (
           <div className="permission-notice" role="status">
-            <strong>系统音频需要“屏幕与系统音频录制”权限</strong>
+            <strong>{t('系统音频需要“屏幕与系统音频录制”权限')}</strong>
             <p>
-              目前没有授权，录音时只能录到麦克风。请在系统设置的“屏幕与系统音频录制”里打开 Turnnote
-              的开关，然后重新打开 Turnnote。
-              {import.meta.env.DEV && ' 开发模式下需要允许的是 Electron，或启动它的终端应用。'}
+              {t(
+                '目前没有授权，录音时只能录到麦克风。请在系统设置的“屏幕与系统音频录制”里打开 Turnnote 的开关，然后重新打开 Turnnote。{p0}',
+                {
+                  p0: import.meta.env.DEV
+                    ? t(' 开发模式下需要允许的是 Electron，或启动它的终端应用。')
+                    : '',
+                },
+              )}
             </p>
             <button
               type="button"
               className="key key-quiet"
               onClick={() => void openPermissionSettings('screen')}
             >
-              打开系统设置
+              {t('打开系统设置')}
             </button>
           </div>
         )}
         {openError && (
           <p className="warning" role="status">
-            {openError}
+            {t(openError)}
           </p>
         )}
       </div>

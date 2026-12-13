@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 // 模型候选：原生 <datalist> 的弹层跟随系统配色（深色系统下是黑框），也没法套上应用的玻璃样式，
 // 所以改用 input + 自定义 listbox；输入仍然自由，候选只是提示，键盘和读屏语义按 combobox 处理。
 import {
@@ -36,6 +37,7 @@ export function ModelPicker({
   onChange,
   onCommit,
 }: ModelPickerProps): ReactElement {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [placement, setPlacement] = useState<'below' | 'above'>('below');
@@ -174,7 +176,7 @@ export function ModelPicker({
           className="model-options"
           id={listId}
           role="listbox"
-          aria-label="可选的模型"
+          aria-label={t('可选的模型')}
           data-placement={placement}
         >
           {matches.map((name, index) => (

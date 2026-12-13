@@ -1,3 +1,4 @@
+import { translate, type Translate } from '../i18n/translate';
 // AudioDeviceSelector 的数据与状态逻辑，不依赖 React，便于单元测试。
 import type {
   AppError,
@@ -88,6 +89,7 @@ export function deriveDeviceView(
   permissions: CapturePermissions,
   devices: MediaDeviceInfo[] | null,
   deviceError: string | null,
+  t: Translate = translate.bind(null, 'zh'),
 ): DeviceView {
   const canSelectDevice = permissions.microphone === 'granted';
   const scanned = devices !== null;
@@ -99,16 +101,16 @@ export function deriveDeviceView(
     scanned &&
     selectedId !== null &&
     !list.some((d) => d.deviceId === selectedId);
-  const options: DeviceOption[] = [{ value: '', label: '系统默认麦克风', disabled: false }];
+  const options: DeviceOption[] = [{ value: '', label: t('系统默认麦克风'), disabled: false }];
   if (selectedMissing && selectedId !== null) {
-    options.push({ value: selectedId, label: '已断开的设备（不可用）', disabled: true });
+    options.push({ value: selectedId, label: t('已断开的设备（不可用）'), disabled: true });
   }
   // 页面尚未获得麦克风授权时，浏览器只返回 deviceId 为空的占位设备，无法单独选择；
   // 不列为选项（否则与“系统默认麦克风”的空值重复），但仍计入“检测到设备”
   for (const device of list.filter((d) => d.deviceId !== '')) {
     options.push({
       value: device.deviceId,
-      label: device.label || `麦克风 ${device.deviceId.slice(0, 8)}`,
+      label: device.label || t('麦克风 {p0}', { p0: device.deviceId.slice(0, 8) }),
       disabled: false,
     });
   }

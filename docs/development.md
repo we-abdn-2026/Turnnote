@@ -128,3 +128,18 @@ PR 手动添加 `type/` 和 `area/` 标签。
 5. 失败任务必须保留可恢复数据，不得用静默清理掩盖错误。
 6. 新增 IPC 方法：在 `packages/contracts` 添加类型和 `invokeChannels`，Main 通过 `registerIpc` 实现，同步更新 `renderer/mock/mock-api.ts`。Preload 自动暴露。
 7. IPC 运行时参数校验放在共享 invokeSchemas；状态与任务身份遵循 [W1 IPC 契约基线](ipc-contract.md)。未实现方法保持 NOT_IMPLEMENTED。契约变更同步 schema、mock 和测试，前后端各一人审核。
+
+## 界面语言
+
+设置顶部的「界面语言」可在中文和 English 间即时切换，沿用现有玻璃面板与胶囊按钮。
+`AppSettings.uiLanguage` 通过现有 `settings.get/update` 保存到 SQLite，默认 `zh`，重启后恢复。
+它与 `transcriptionLanguage` 独立，不翻译会议标题、转写、纪要正文、用户输入或 Markdown 导出内容。
+
+Renderer 的 `i18n/catalog.ts` 以中文原文为消息键保存英文文案；组件通过 `useI18n()` 取得当前翻译和日期区域。
+动态文案使用参数插值；需要存入组件状态的提示使用 `message()` 保存消息键和参数，在显示时翻译，避免切换后残留旧语言。
+只把产品文案传给翻译函数，会议内容、自定义服务商名称和设备原始名称直接显示。
+新增文案需同时提供英文及相同的插值参数，交互控件的无障碍名称、提示和状态文字也要覆盖。
+
+`tests/i18n.test.mjs` 检查消息参数和错误文案，`tests/language-startup.test.mjs` 检查启动恢复与旧响应竞争，
+`tests/ui/language-switch.test.mjs` 用真实 Chrome 验证切换、录音连续性、草稿保留、保存失败和窄窗口布局；
+旧数据库升级、设置原子校验与重开持久化由 `tests/storage.test.mjs` 验证。

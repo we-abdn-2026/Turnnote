@@ -56,7 +56,11 @@ Markdown 导出的格式：标题、创建时间（本地时区 `YYYY-MM-DD HH:m
 
 标题 trim 后 1–200 字符；搜索 0–200；关键词最多 50 个，每个 1–100 字符并去重。meetingId 不允许路径分隔符。PCM 必须为非空 Int16Array，每块最多 32000 样本（16kHz 的两秒）。模型设置为长度不超过 100 的名称 token，不能作为任意路径。
 
-纪要只接受 summary、keyTopics、decisions、openQuestions、actionItems，来源时间戳为非负安全整数。保存纪要拒绝多余字段。设置只允许五个非敏感字段，API Key 只能走 setApiKey/clearApiKey，不能写入 SQLite 或在响应中读取。
+纪要只接受 summary、keyTopics、decisions、openQuestions、actionItems，来源时间戳为非负安全整数。保存纪要拒绝多余字段。设置只允许共享 `settingsSchema` 中的非敏感字段，API Key 只能走 setApiKey/clearApiKey，不能写入 SQLite 或在响应中读取。
+
+## 界面语言设置
+
+`AppSettings.uiLanguage` 为 `zh` / `en`，默认 `zh`，复用 `settings.get/update` 持久化，非法值返回 `INVALID_INPUT` 且整批 patch 不落库。界面只在保存成功后切换，读取或写入失败时保留最后确认的语言。切换无需重启，不改变当前会议、录音任务、未保存草稿、转写语言或生成请求；Markdown 正文保持现有导出格式。错误仍按稳定错误码和共享安全目录处理，Renderer 按当前界面语言显示对应译文。
 
 ## 当前实现边界
 

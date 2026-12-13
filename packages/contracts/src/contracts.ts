@@ -129,8 +129,11 @@ export interface NoteVersion {
 }
 
 export type TranscriptionLanguage = 'en' | 'zh' | 'auto';
+export type UiLanguage = 'zh' | 'en';
 
 export interface AppSettings {
+  /** 界面语言；不影响转写、纪要正文和模型请求。 */
+  uiLanguage: UiLanguage;
   microphoneDeviceId: string | null;
   includeSystemAudio: boolean;
   transcriptionModel: string;

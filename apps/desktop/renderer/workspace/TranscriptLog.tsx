@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 // 场记单：按入点时间码排列转写片段，处理进度显示在场记表头。纪要的来源时间码在这里定位。
 import { useEffect, useRef, type ReactElement } from 'react';
 import type { TranscriptSegment } from '@shared/contracts';
@@ -34,6 +35,7 @@ export function TranscriptLog({
   onClose,
   onHover,
 }: TranscriptLogProps): ReactElement {
+  const { t } = useI18n();
   const listRef = useRef<HTMLOListElement>(null);
   const meeting = state.meeting!;
   const manage = meetingActions(state);
@@ -55,16 +57,16 @@ export function TranscriptLog({
   return (
     <section className="transcript log" aria-labelledby="transcript-heading">
       <div className="transcript-heading drawer-head">
-        <h3 id="transcript-heading">转写</h3>
+        <h3 id="transcript-heading">{t('转写')}</h3>
         <button
           type="button"
           className="key key-icon key-quiet"
-          data-tip="收起转写"
+          data-tip={t('收起转写')}
           data-tip-align="end"
           onClick={onClose}
         >
           <Icon name="close" />
-          <span className="visually-hidden">收起转写</span>
+          <span className="visually-hidden">{t('收起转写')}</span>
         </button>
       </div>
 
@@ -79,7 +81,7 @@ export function TranscriptLog({
                 onClick={() => void session.cancelTranscription()}
                 disabled={!manage.cancelTranscription}
               >
-                {state.pending === 'cancelTranscription' ? '正在取消...' : '取消转写'}
+                {state.pending === 'cancelTranscription' ? t('正在取消...') : t('取消转写')}
               </button>
             ) : null
           }
@@ -89,7 +91,7 @@ export function TranscriptLog({
       {state.transcriptState === 'loading' && segments.length === 0 && (
         <div className="log-skeleton">
           <p className="transcript-message" role="status">
-            正在加载转写内容...
+            {t('正在加载转写内容...')}
           </p>
           {[0, 1, 2, 3].map((key) => (
             <span key={key} className="skeleton-row" aria-hidden="true" />
@@ -99,21 +101,21 @@ export function TranscriptLog({
 
       {state.transcriptState === 'error' && (
         <div className="transcript-error panel-fault" role="alert">
-          <p>{TRANSCRIPT_LOAD_FAILED_MESSAGE}</p>
+          <p>{t(TRANSCRIPT_LOAD_FAILED_MESSAGE)}</p>
           <button
             type="button"
             className="key key-quiet"
             onClick={() => void session.reloadTranscript()}
           >
             <Icon name="refresh" />
-            重新加载
+            {t('重新加载')}
           </button>
         </div>
       )}
 
       {state.transcriptState === 'ready' && segments.length === 0 && (
         <div className="log-empty">
-          <p className="transcript-message">暂无转写内容</p>
+          <p className="transcript-message">{t('暂无转写内容')}</p>
           {showRetry && (
             <button
               type="button"
@@ -122,14 +124,14 @@ export function TranscriptLog({
               disabled={!manage.transcribe}
             >
               <Icon name="refresh" />
-              {state.pending === 'transcribe' ? '正在开始转写...' : '重新转写'}
+              {state.pending === 'transcribe' ? t('正在开始转写...') : t('重新转写')}
             </button>
           )}
         </div>
       )}
 
       {segments.length > 0 && (
-        <ol ref={listRef} className="transcript-list" aria-label="转写片段">
+        <ol ref={listRef} className="transcript-list" aria-label={t('转写片段')}>
           {segments.map((segment, index) => (
             <Segment
               key={
@@ -160,6 +162,7 @@ function Segment({
   cued: boolean;
   onHover(startMs: number | null): void;
 }): ReactElement {
+  const { locale } = useI18n();
   const duration = segment.endMs - segment.startMs;
   return (
     <li
@@ -177,7 +180,7 @@ function Segment({
     >
       <time
         className="transcript-time"
-        title={`${formatTimecode(segment.startMs)}–${formatTimecode(segment.endMs)}，${formatDuration(duration)}`}
+        title={`${formatTimecode(segment.startMs)}–${formatTimecode(segment.endMs)} · ${formatDuration(duration, locale)}`}
       >
         {formatTimecode(segment.startMs)}
       </time>

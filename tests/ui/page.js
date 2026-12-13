@@ -83,7 +83,7 @@
     delete ui.held[key];
   };
 
-  const workspace = () => document.querySelector('[aria-label="录音工作区"]');
+  const workspace = () => document.querySelector('.workspace');
   // 新建表单和会议库在工作区之外；按钮和输入在整个应用内查找，文字和状态仍只看工作区
   const app = () => document.querySelector('.shell') ?? document;
   ui.text = () => workspace()?.innerText ?? '';

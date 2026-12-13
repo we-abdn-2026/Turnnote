@@ -330,6 +330,14 @@ input[type='search']::-webkit-search-cancel-button {
   content: '开';
 }
 
+html:lang(en) .switch-state::after {
+  content: 'Off';
+}
+
+html:lang(en) .switch input:checked ~ .switch-state::after {
+  content: 'On';
+}
+
 .switch:has(input:disabled) {
   color: var(--ink-3);
   cursor: not-allowed;

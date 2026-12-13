@@ -1,3 +1,5 @@
+import { message as uiMessage, type UiText } from '../i18n/translate';
+import { useI18n } from '../i18n';
 // 设置：纪要服务（选哪家、用什么模型、Key、自定义服务商）和本机转写语言。
 // 服务商名称、网址、Key 状态都来自 Main 的目录（providers.list）；界面不写死任何服务商。
 // Key 只经 Preload 交给 Main 写入系统安全存储，界面从不读取或回显 Key 原文。
@@ -30,7 +32,7 @@ function failure(result: Result<unknown> | null): string {
   return result && !result.ok ? describeError(result.error) : REQUEST_FAILED_MESSAGE;
 }
 
-type Message = { fault: boolean; text: string } | null;
+type Message = { fault: boolean; text: UiText } | null;
 
 export function SettingsSheet({
   onClose,
@@ -40,7 +42,9 @@ export function SettingsSheet({
   /** 设置或服务商目录变化后通知 App，用于刷新各处显示的服务商名称 */
   onChanged(settings: AppSettings, providers: AiProviderInfo[]): void;
 }): ReactElement {
+  const { t, language: uiLanguage } = useI18n();
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const settingsRef = useRef<AppSettings | null>(null);
   const [providers, setProviders] = useState<AiProviderInfo[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -62,8 +66,11 @@ export function SettingsSheet({
         call(() => window.turnnote.settings.get()),
         call(() => window.turnnote.providers.list()),
       ]);
-      if (settingsResult?.ok && providersResult?.ok) {
+      if (settingsResult?.ok) {
+        settingsRef.current = settingsResult.value;
         setSettings(settingsResult.value);
+      }
+      if (settingsResult?.ok && providersResult?.ok) {
         setProviders(providersResult.value);
         setLoadError(null);
         if (notify) onChanged(settingsResult.value, providersResult.value);
@@ -89,20 +96,23 @@ export function SettingsSheet({
   // 界面上"正在操作"的服务商：待选的优先，否则是已保存的当前服务商
   const current = pending ?? providers?.find((item) => item.id === settings?.noteProvider) ?? null;
 
+  const currentName = current?.builtin ? t(current.label) : (current?.label ?? '');
+
   function publish(nextSettings: AppSettings, nextProviders: AiProviderInfo[]): void {
+    settingsRef.current = nextSettings;
     setSettings(nextSettings);
     setProviders(nextProviders);
     onChanged(nextSettings, nextProviders);
   }
 
   async function update(patch: Partial<AppSettings>): Promise<boolean> {
-    if (!providers) return false;
+    if (!settings) return false;
     setSaving(true);
     setMessage(null);
     const result = await call(() => window.turnnote.settings.update(patch));
     setSaving(false);
     if (result?.ok) {
-      publish(result.value, providers);
+      publish(result.value, providers ?? []);
       return true;
     }
     setMessage({ fault: true, text: failure(result) });
@@ -143,8 +153,8 @@ export function SettingsSheet({
   /** Key 状态变化后重新读目录，使各处的"已保存/缺 Key"一致 */
   async function refreshProviders(): Promise<AiProviderInfo[] | null> {
     const result = await call(() => window.turnnote.providers.list());
-    if (result?.ok && settings) {
-      publish(settings, result.value);
+    if (result?.ok && settingsRef.current) {
+      publish(settingsRef.current, result.value);
       return result.value;
     }
     return null;
@@ -164,7 +174,10 @@ export function SettingsSheet({
     if (token !== generation.current) return;
     if (result?.ok) {
       await refreshProviders();
-      setMessage({ fault: false, text: `${current.label} 的 Key 已保存到系统安全存储。` });
+      setMessage({
+        fault: false,
+        text: uiMessage('{p0} 的 Key 已保存到系统安全存储。', { p0: currentName }),
+      });
     } else {
       setMessage({ fault: true, text: failure(result) });
     }
@@ -178,7 +191,7 @@ export function SettingsSheet({
     setKeyBusy(false);
     if (result?.ok) {
       await refreshProviders();
-      setMessage({ fault: false, text: `已清除 ${current.label} 的 Key。` });
+      setMessage({ fault: false, text: uiMessage('已清除 {p0} 的 Key。', { p0: currentName }) });
     } else {
       setMessage({ fault: true, text: failure(result) });
     }
@@ -196,7 +209,9 @@ export function SettingsSheet({
       result?.ok
         ? {
             fault: false,
-            text: `连接正常：${current.label} 可以使用这个模型。没有发送任何会议内容。`,
+            text: uiMessage('连接正常：{p0} 可以使用这个模型。没有发送任何会议内容。', {
+              p0: currentName,
+            }),
           }
         : { fault: true, text: failure(result) },
     );
@@ -208,13 +223,13 @@ export function SettingsSheet({
     if (result?.ok) {
       // 删除可能让设置回到默认服务，设置和目录都重新读取，并通知 App
       await reload(true);
-      setMessage({ fault: false, text: `已删除 ${provider.label}。` });
+      setMessage({ fault: false, text: uiMessage('已删除 {p0}。', { p0: provider.label }) });
     } else {
       setMessage({ fault: true, text: failure(result) });
     }
   }
 
-  const rows = providers && settings ? deriveProviderRows(providers, settings) : [];
+  const rows = providers && settings ? deriveProviderRows(providers, settings, t) : [];
   const model = modelDraft ?? settings?.noteModel ?? '';
   const modelDirty =
     modelDraft !== null && (pending !== null || modelDraft.trim() !== settings?.noteModel);
@@ -228,24 +243,50 @@ export function SettingsSheet({
       className="settings-sheet"
       titleId="settings-title"
       descriptionId="settings-description"
-      title="设置"
-      closeLabel="关闭设置"
+      title={t('设置')}
+      closeLabel={t('关闭设置')}
       onClose={onClose}
     >
       <span id="settings-description" className="visually-hidden">
-        纪要服务、模型、API Key 和转写语言
+        {t('界面语言、纪要服务、模型、API Key 和转写语言')}
       </span>
+
+      <section className="settings-group" aria-label={t('界面语言')}>
+        <div className="settings-row language-row">
+          <span id="ui-language-label">{t('界面语言')}</span>
+          <div
+            className="language-switch"
+            role="group"
+            aria-labelledby="ui-language-label"
+            aria-busy={saving}
+          >
+            {(['zh', 'en'] as const).map((language) => (
+              <button
+                key={language}
+                type="button"
+                className="key key-quiet"
+                lang={language === 'zh' ? 'zh-CN' : 'en'}
+                aria-pressed={uiLanguage === language}
+                disabled={saving || !settings}
+                onClick={() => void update({ uiLanguage: language })}
+              >
+                {language === 'zh' ? '中文' : 'English'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {loadError && (
         <p className="callout callout-warn" role="alert">
-          {loadError}
+          {t(loadError)}
         </p>
       )}
 
-      <section className="settings-group" aria-label="纪要服务">
+      <section className="settings-group" aria-label={t('纪要服务')}>
         {settings && providers && current ? (
           <>
-            <ul className="provider-list" aria-label="可用的纪要服务">
+            <ul className="provider-list" aria-label={t('可用的纪要服务')}>
               {rows.map((row) => (
                 <li
                   key={row.id}
@@ -269,8 +310,8 @@ export function SettingsSheet({
                         className={`dot dot-${row.badge === 'needs-key' ? 'warn' : 'done'}`}
                         aria-hidden="true"
                       />
-                      {row.status}
-                      {row.active && <span className="provider-current">使用中</span>}
+                      {t(row.status)}
+                      {row.active && <span className="provider-current">{t('使用中')}</span>}
                     </span>
                   </button>
                   {row.editable && (
@@ -278,24 +319,24 @@ export function SettingsSheet({
                       <button
                         type="button"
                         className="key key-icon key-quiet"
-                        data-tip="编辑"
+                        data-tip={t('编辑')}
                         onClick={() =>
                           setForm({ editing: providers.find((item) => item.id === row.id)! })
                         }
                       >
                         <Icon name="edit" />
-                        <span className="visually-hidden">编辑 {row.label}</span>
+                        <span className="visually-hidden">{t('编辑 {p0}', { p0: row.label })}</span>
                       </button>
                       <button
                         type="button"
                         className="key key-icon key-quiet key-danger"
-                        data-tip="删除"
+                        data-tip={t('删除')}
                         onClick={() =>
                           setConfirmRemove(providers.find((item) => item.id === row.id)!)
                         }
                       >
                         <Icon name="trash" />
-                        <span className="visually-hidden">删除 {row.label}</span>
+                        <span className="visually-hidden">{t('删除 {p0}', { p0: row.label })}</span>
                       </button>
                     </span>
                   )}
@@ -311,7 +352,10 @@ export function SettingsSheet({
                 onSaved={async (saved) => {
                   setForm(null);
                   await refreshProviders();
-                  setMessage({ fault: false, text: `已保存 ${saved.label}。` });
+                  setMessage({
+                    fault: false,
+                    text: uiMessage('已保存 {p0}。', { p0: saved.label }),
+                  });
                 }}
               />
             ) : (
@@ -321,20 +365,20 @@ export function SettingsSheet({
                 onClick={() => setForm({ editing: null })}
               >
                 <Icon name="plus" />
-                添加自己的服务（OpenAI 兼容）
+                {t('添加自己的服务（OpenAI 兼容）')}
               </button>
             )}
 
-            <div className="provider-detail" aria-label={`${current.label} 设置`}>
+            <div className="provider-detail" aria-label={t('{p0} 设置', { p0: currentName })}>
               <div className="settings-row">
-                <label htmlFor="note-model">模型</label>
+                <label htmlFor="note-model">{t('模型')}</label>
                 <div className="settings-inline">
                   <ModelPicker
                     id="note-model"
                     value={model}
                     options={current.models}
                     placeholder={
-                      current.models.length ? current.models[0] : '填写该服务支持的模型名'
+                      current.models.length ? current.models[0] : t('填写该服务支持的模型名')
                     }
                     disabled={saving}
                     invalid={modelInvalid}
@@ -348,25 +392,30 @@ export function SettingsSheet({
                       disabled={saving || modelInvalid || modelEmpty}
                       onClick={() => void saveModel()}
                     >
-                      {pending ? `使用 ${pending.label}` : '保存模型'}
+                      {pending ? t('使用 {p0}', { p0: pending.label }) : t('保存模型')}
                     </button>
                   )}
                 </div>
               </div>
               {pending && (
                 <p className="callout" role="status">
-                  {pending.label} 没有预置模型。填写它支持的模型名后点“使用 {pending.label}”，
-                  才会切换过去；在那之前仍使用{' '}
-                  {formatService(
-                    providers?.find((item) => item.id === settings.noteProvider)?.label ?? '',
-                    settings.noteModel,
+                  {t(
+                    '{p0} 没有预置模型。填写它支持的模型名后点“使用 {p1}”， 才会切换过去；在那之前仍使用{p2}{p3}。',
+                    {
+                      p0: pending.label,
+                      p1: pending.label,
+                      p2: ' ',
+                      p3: formatService(
+                        providers?.find((item) => item.id === settings.noteProvider)?.label ?? '',
+                        settings.noteModel,
+                      ),
+                    },
                   )}
-                  。
                 </p>
               )}
               {modelInvalid && (
                 <p className="callout callout-warn" role="alert">
-                  模型名只能包含字母、数字，以及 . _ : / @ + - 这些符号。
+                  {t('模型名只能包含字母、数字，以及 . _ : / @ + - 这些符号。')}
                 </p>
               )}
 
@@ -382,8 +431,8 @@ export function SettingsSheet({
                       spellCheck={false}
                       placeholder={
                         current.hasKey
-                          ? `已保存 ${current.label} 的 Key，粘贴新 Key 可替换`
-                          : `粘贴 ${current.label} 的 Key`
+                          ? t('已保存 {p0} 的 Key，粘贴新 Key 可替换', { p0: currentName })
+                          : t('粘贴 {p0} 的 Key', { p0: currentName })
                       }
                       value={keyDraft}
                       onChange={(e) => setKeyDraft(e.target.value)}
@@ -394,7 +443,7 @@ export function SettingsSheet({
                       disabled={!keyDraft.trim() || keyBusy}
                     >
                       <Icon name="key" />
-                      {current.hasKey ? '替换' : '保存'}
+                      {current.hasKey ? t('替换') : t('保存')}
                     </button>
                     {current.hasKey && (
                       <button
@@ -403,7 +452,7 @@ export function SettingsSheet({
                         disabled={keyBusy}
                         onClick={() => void clearKey()}
                       >
-                        清除
+                        {t('清除')}
                       </button>
                     )}
                   </form>
@@ -420,7 +469,7 @@ export function SettingsSheet({
                     onClick={() => void testConnection()}
                   >
                     <Icon name="refresh" />
-                    {testing ? '正在测试...' : '测试连接'}
+                    {testing ? t('正在测试...') : t('测试连接')}
                   </button>
                 </div>
               </div>
@@ -431,19 +480,19 @@ export function SettingsSheet({
                 className={message.fault ? 'callout callout-warn' : 'key-status'}
                 role={message.fault ? 'alert' : 'status'}
               >
-                {message.text}
+                {t(message.text)}
               </p>
             )}
           </>
         ) : (
-          !loadError && <p className="status-line">正在读取设置...</p>
+          !loadError && <p className="status-line">{t('正在读取设置...')}</p>
         )}
       </section>
 
-      <section className="settings-group" aria-label="本机转写">
+      <section className="settings-group" aria-label={t('本机转写')}>
         {settings && (
           <div className="settings-row">
-            <label htmlFor="transcription-language">转写语言</label>
+            <label htmlFor="transcription-language">{t('转写语言')}</label>
             <select
               id="transcription-language"
               className="field field-select"
@@ -455,7 +504,7 @@ export function SettingsSheet({
             >
               {LANGUAGES.map((language) => (
                 <option key={language.value} value={language.value}>
-                  {language.label}
+                  {t(language.label)}
                 </option>
               ))}
             </select>
@@ -468,7 +517,7 @@ export function SettingsSheet({
           role="alertdialog"
           titleId="remove-provider-title"
           descriptionId="remove-provider-description"
-          title={`删除 ${confirmRemove.label}？`}
+          title={t('删除 {p0}？', { p0: confirmRemove.label })}
           tone="caution"
           onClose={() => setConfirmRemove(null)}
           actions={
@@ -478,7 +527,7 @@ export function SettingsSheet({
                 className="key key-caution"
                 onClick={() => void removeProvider(confirmRemove)}
               >
-                删除
+                {t('删除')}
               </button>
               <button
                 type="button"
@@ -486,14 +535,19 @@ export function SettingsSheet({
                 data-autofocus
                 onClick={() => setConfirmRemove(null)}
               >
-                取消
+                {t('取消')}
               </button>
             </>
           }
         >
           <p id="remove-provider-description">
-            会同时删除保存在这台电脑上的 {confirmRemove.label} Key。已经用它生成的纪要不受影响。
-            {settings?.noteProvider === confirmRemove.id && '它正在使用，删除后会改回默认服务。'}
+            {t('会同时删除保存在这台电脑上的 {p0} Key。已经用它生成的纪要不受影响。{p1}', {
+              p0: confirmRemove.label,
+              p1:
+                settings?.noteProvider === confirmRemove.id
+                  ? t('它正在使用，删除后会改回默认服务。')
+                  : '',
+            })}
           </p>
         </Dialog>
       )}

@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 // 纪要编辑：草稿只在本组件内，保存以开始编辑时的版本号做乐观锁；冲突或失败时草稿保留。
 import { useState, type KeyboardEvent, type ReactElement } from 'react';
 import type { MeetingNote, NoteVersion } from '@shared/contracts';
@@ -76,6 +77,7 @@ interface NoteEditorProps {
 }
 
 export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): ReactElement {
+  const { t } = useI18n();
   const [original] = useState(() => toNote(toDraft(base?.note ?? EMPTY_NOTE)));
   const [draft, setDraft] = useState<Draft>(() => toDraft(base?.note ?? EMPTY_NOTE));
   const [saving, setSaving] = useState(false);
@@ -111,7 +113,7 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
   return (
     <form
       className="note-editor"
-      aria-label="编辑纪要"
+      aria-label={t('编辑纪要')}
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -120,22 +122,23 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
     >
       {newer && !failure && (
         <p className="editor-banner" role="status">
-          编辑期间产生了新的纪要版本（版本 {latest.version}
-          ）。保存时会提示冲突，你的草稿不会被覆盖。
+          {t('编辑期间产生了新的纪要版本（版本 {p0}）。保存时会提示冲突，你的草稿不会被覆盖。', {
+            p0: latest.version,
+          })}
         </p>
       )}
       {failure && (
         <div className="editor-banner editor-banner-fault" role="alert">
-          <p>{failure.message}</p>
+          <p>{t(failure.message)}</p>
           {failure.conflict && (
-            <p>你的草稿仍在下方。可以复制需要保留的内容后放弃修改，再基于最新版本编辑。</p>
+            <p>{t('你的草稿仍在下方。可以复制需要保留的内容后放弃修改，再基于最新版本编辑。')}</p>
           )}
         </div>
       )}
 
       <section className="editor-section">
         <label className="editor-label" htmlFor="edit-summary">
-          摘要
+          {t('摘要')}
         </label>
         <textarea
           id="edit-summary"
@@ -147,8 +150,8 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
       </section>
 
       <EditableList
-        title="关键主题"
-        noun="主题"
+        title={t('关键主题')}
+        noun="topic"
         items={draft.keyTopics.map((text) => ({ text }))}
         onEdit={(index, text) =>
           patch({ keyTopics: draft.keyTopics.map((item, i) => (i === index ? text : item)) })
@@ -158,8 +161,8 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
       />
 
       <EditableList
-        title="决策"
-        noun="决策"
+        title={t('决策')}
+        noun="decision"
         showTime
         items={draft.decisions}
         onEdit={(index, text) =>
@@ -172,8 +175,8 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
       />
 
       <EditableList
-        title="未决问题"
-        noun="问题"
+        title={t('未决问题')}
+        noun="question"
         items={draft.openQuestions.map((text) => ({ text }))}
         onEdit={(index, text) =>
           patch({
@@ -188,7 +191,7 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
 
       <section className="editor-section">
         <p className="editor-label" id="edit-actions-label">
-          行动项
+          {t('行动项')}
         </p>
         <ol className="editor-actions" aria-labelledby="edit-actions-label">
           {draft.actionItems.map((item, index) => {
@@ -202,33 +205,33 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
               <li key={index} className="editor-action">
                 <input
                   className="field"
-                  aria-label={`第 ${index + 1} 条行动项`}
+                  aria-label={t('第 {p0} 条行动项', { p0: index + 1 })}
                   value={item.task}
                   onChange={(e) => update({ task: e.target.value })}
                 />
                 <input
                   className="field"
-                  aria-label={`第 ${index + 1} 条行动项的负责人`}
-                  placeholder="负责人（留空为未指定）"
+                  aria-label={t('第 {p0} 条行动项的负责人', { p0: index + 1 })}
+                  placeholder={t('负责人（留空为未指定）')}
                   value={item.owner}
                   maxLength={200}
                   onChange={(e) => update({ owner: e.target.value })}
                 />
                 <input
                   className="field"
-                  aria-label={`第 ${index + 1} 条行动项的截止时间`}
-                  placeholder="截止时间（留空为未指定）"
+                  aria-label={t('第 {p0} 条行动项的截止时间', { p0: index + 1 })}
+                  placeholder={t('截止时间（留空为未指定）')}
                   value={item.dueDate}
                   maxLength={200}
                   onChange={(e) => update({ dueDate: e.target.value })}
                 />
                 <span className="editor-time numeric">
-                  {item.timestampMs !== undefined ? formatTimecode(item.timestampMs) : '无来源'}
+                  {item.timestampMs !== undefined ? formatTimecode(item.timestampMs) : t('无来源')}
                 </span>
                 <button
                   type="button"
                   className="key key-icon key-ghost"
-                  aria-label={`删除第 ${index + 1} 条行动项`}
+                  aria-label={t('删除第 {p0} 条行动项', { p0: index + 1 })}
                   onClick={() =>
                     patch({ actionItems: draft.actionItems.filter((_, i) => i !== index) })
                   }
@@ -247,16 +250,16 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
           }
         >
           <Icon name="plus" />
-          添加行动项
+          {t('添加行动项')}
         </button>
       </section>
 
       <div className="editor-bar">
         <button type="submit" className="key key-primary" disabled={saving || !dirty}>
-          {saving ? '正在保存...' : '保存纪要'}
+          {saving ? t('正在保存...') : t('保存纪要')}
         </button>
         <button type="button" className="key" onClick={cancel} disabled={saving}>
-          取消编辑
+          {t('取消编辑')}
         </button>
       </div>
 
@@ -264,13 +267,13 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
         <Dialog
           titleId="discard-edit-title"
           descriptionId="discard-edit-description"
-          title="放弃未保存的修改？"
+          title={t('放弃未保存的修改？')}
           tone="caution"
           onClose={() => setConfirmDiscard(false)}
           actions={
             <>
               <button type="button" className="key key-caution-lit" onClick={onDone}>
-                放弃修改
+                {t('放弃修改')}
               </button>
               <button
                 type="button"
@@ -278,12 +281,12 @@ export function NoteEditor({ session, base, latest, onDone }: NoteEditorProps): 
                 data-autofocus
                 onClick={() => setConfirmDiscard(false)}
               >
-                继续编辑
+                {t('继续编辑')}
               </button>
             </>
           }
         >
-          <p>这次编辑的内容还没有保存，放弃后无法找回。</p>
+          <p>{t('这次编辑的内容还没有保存，放弃后无法找回。')}</p>
         </Dialog>
       )}
     </form>
@@ -300,7 +303,7 @@ function EditableList({
   onAdd,
 }: {
   title: string;
-  noun: string;
+  noun: 'topic' | 'decision' | 'question';
   items: { text: string; timestampMs?: number }[];
   /** 决策保留模型核对过的来源时间；编辑文字不改变来源 */
   showTime?: boolean;
@@ -308,7 +311,9 @@ function EditableList({
   onRemove(index: number): void;
   onAdd(): void;
 }): ReactElement {
+  const { t } = useI18n();
   const id = `edit-${noun}`;
+  const label = t({ topic: '主题', decision: '决策条目', question: '问题' }[noun]);
   return (
     <section className="editor-section">
       <p className="editor-label" id={id}>
@@ -319,19 +324,19 @@ function EditableList({
           <li key={index} className="editor-row">
             <input
               className="field"
-              aria-label={`第 ${index + 1} 条${noun}`}
+              aria-label={t('第 {p0} 条{p1}', { p0: index + 1, p1: label })}
               value={item.text}
               onChange={(e) => onEdit(index, e.target.value)}
             />
             {showTime && (
               <span className="editor-time numeric">
-                {item.timestampMs !== undefined ? formatTimecode(item.timestampMs) : '无来源'}
+                {item.timestampMs !== undefined ? formatTimecode(item.timestampMs) : t('无来源')}
               </span>
             )}
             <button
               type="button"
               className="key key-icon key-ghost"
-              aria-label={`删除第 ${index + 1} 条${noun}`}
+              aria-label={t('删除第 {p0} 条{p1}', { p0: index + 1, p1: label })}
               onClick={() => onRemove(index)}
             >
               <Icon name="trash" />
@@ -341,7 +346,7 @@ function EditableList({
       </ol>
       <button type="button" className="key key-quiet" onClick={onAdd}>
         <Icon name="plus" />
-        添加{noun}
+        {t('添加{p0}', { p0: label })}
       </button>
     </section>
   );

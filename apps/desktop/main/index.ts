@@ -161,7 +161,7 @@ void app
       exports: {
         chooseSavePath: async (defaultFileName) => {
           const result = await showSaveDialog({
-            title: '导出 Markdown',
+            title: store!.getSettings().uiLanguage === 'en' ? 'Export Markdown' : '导出 Markdown',
             defaultPath: defaultFileName,
             filters: [{ name: 'Markdown', extensions: ['md'] }],
           });
@@ -177,9 +177,14 @@ void app
       importAudio: {
         chooseFile: async () => {
           const result = await showOpenDialog({
-            title: '导入音频文件',
+            title: store!.getSettings().uiLanguage === 'en' ? 'Import audio' : '导入音频文件',
             properties: ['openFile'],
-            filters: [{ name: '音频', extensions: ['wav', 'mp3', 'm4a'] }],
+            filters: [
+              {
+                name: store!.getSettings().uiLanguage === 'en' ? 'Audio' : '音频',
+                extensions: ['wav', 'mp3', 'm4a'],
+              },
+            ],
           });
           return result.canceled || result.filePaths.length === 0 ? null : result.filePaths[0];
         },

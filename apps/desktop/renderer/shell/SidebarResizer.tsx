@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 // 会议库右缘的拖拽手柄：可用指针拖动，也可用方向键、Home / End 调整，双击复位。
 // 宽度只是界面偏好，保存在 localStorage；窄于 1100px 时会议库是抽屉，手柄不显示。
 import {
@@ -49,6 +50,7 @@ export function SidebarResizer({
   width: number;
   onChange(width: number): void;
 }): ReactElement {
+  const { t } = useI18n();
   const [dragging, setDragging] = useState(false);
   const origin = useRef<{ x: number; width: number } | null>(null);
 
@@ -89,7 +91,7 @@ export function SidebarResizer({
       className="sidebar-resizer"
       role="separator"
       aria-orientation="vertical"
-      aria-label="调整会议库宽度"
+      aria-label={t('调整会议库宽度')}
       aria-valuemin={SIDEBAR_MIN}
       aria-valuemax={SIDEBAR_MAX}
       aria-valuenow={width}

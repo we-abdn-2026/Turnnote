@@ -1,12 +1,16 @@
+import { translate } from '../i18n/translate';
 import type { MeetingStatus, TranscriptSegment } from '@shared/contracts';
 
 /** 片段时长，供场记行的标题提示和朗读使用 */
-export function formatDuration(milliseconds: number): string {
+export function formatDuration(milliseconds: number, locale = 'zh-CN'): string {
   const total = Math.max(0, Math.round(milliseconds / 1000));
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
-  if (minutes === 0) return `${seconds} 秒`;
-  return seconds === 0 ? `${minutes} 分钟` : `${minutes} 分 ${seconds} 秒`;
+  const t = translate.bind(null, locale.startsWith('en') ? 'en' : 'zh');
+  if (minutes === 0) return t('{p0} 秒', { p0: seconds });
+  return seconds === 0
+    ? t('{p0} 分钟', { p0: minutes })
+    : t('{p0} 分 {p1} 秒', { p0: minutes, p1: seconds });
 }
 
 /** 素材总长取最后一个片段的出点；没有转写时未知 */
@@ -14,17 +18,17 @@ export function transcriptLength(segments: TranscriptSegment[]): number | null {
   return segments.length > 0 ? segments[segments.length - 1].endMs : null;
 }
 
-const dateFormat = new Intl.DateTimeFormat('zh-CN', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
-
 /** 绝对日期时间；不用“几分钟前”，避免界面文字随时间漂移 */
-export function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string, locale = 'zh-CN'): string {
+  const dateFormat = new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? '' : dateFormat.format(date);
 }
