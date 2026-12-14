@@ -79,7 +79,13 @@ The three downloaded ZIP files matched the recorded sizes and digests and passed
 | --- | --- | --- |
 | Apple Silicon, macOS 27.0.1 | The extracted worker passed ping, fake mode and real tiny-model inference. Finder mounted the verified arm64 DMG. The installed app launched after ejecting the image. See the interactive results below. | Repeat with a fresh profile and verify removal separately. |
 | Intel Mac | Bundle metadata, x86_64 binaries and contents checked. | No independent Intel machine was available for an interactive test. |
-| Windows 11 x64 | The test device was identified, but the initial installer transfer was interrupted. A subsequent transfer could not be confirmed. | Verify the installer hash on the device before installation, startup and uninstall checks. |
+| Windows 11 Home x64 (10.0.26300) | Installer SHA-256, per-user installation, startup self-test and uninstall recheck passed. | Interactive launch, recording, transcription and restart with saved data remain untested on this device. |
+
+### Windows 11 x64 package check · 14 December 2026
+
+1. Verify the EXE against [SHA256SUMS.txt](SHA256SUMS.txt) on Windows. The digest matched. Run the 0.1.0 installer with `/S /currentuser /D=<temporary-directory>` in an unused directory after checking for an existing installation and profile.
+2. Run the installed `Turnnote.exe --packaging-smoke --user-data-dir="<test-profile>"`. The report at 00:17:04 UTC identified Windows x64 and confirmed a SQLite query and a successful speech worker ping. The probe did not open an interactive meeting or transcribe audio.
+3. Run the test copy's `Uninstall Turnnote.exe` with `/S /currentuser`. The immediate check detected a matching registration or process without distinguishing which. A later read-only check found zero matching uninstall entries and zero Turnnote processes. Both the application executable and uninstaller were absent from the test directory. The installer and test report remained available for verification.
 
 ### Apple Silicon desktop check · 14 December 2026
 
