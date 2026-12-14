@@ -27,3 +27,5 @@
 - [安全诊断日志](safe-logging.md)：日志位置、可分享字段和凭证、路径、会议正文的隐私边界
 - [安装资源与原生模块](native-packaging.md)：#40 的 `extraResources` 路径、Electron 原生模块重编译和故障诊断
 - [Sidecar 打包与真实模型验证](sidecar-packaging.md)：#39 的 onedir 依赖、模型边界和原生平台验收
+- [0.1.0 候选安装包与验证证据](releases/0.1.0/README.md)：#56 的三平台产物校验值、兼容性核查、实机验证记录与 PoC 提交包布局
+- [0.1.0 用户手册（PDF）](releases/0.1.0/Turnnote_User_Manual.pdf)：12 页英文安装、配置、操作与排障手册（LaTeX 源码见 `docs/user-manual/`）

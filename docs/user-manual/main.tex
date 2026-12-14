@@ -1,0 +1,403 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================================
+% Turnnote User Manual (Version 0.1.0) --- End-User Documentation (8--12 Pages)
+% ============================================================================
+\usepackage[a4paper,top=0.92in,bottom=0.92in,left=0.98in,right=0.98in,headheight=25pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.85]{Courier New}
+\newfontfamily\cjkfont{PingFang SC}
+
+\usepackage{setspace}
+\setstretch{1.20}
+
+\usepackage{array,booktabs,tabularx,colortbl}
+\usepackage{xcolor}
+\usepackage{graphicx,float}
+\usepackage[font={small,singlespacing},labelfont=bf,tableposition=top,figureposition=bottom]{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=tnAccentDark,
+  urlcolor=tnAccentDark,
+  bookmarksnumbered=true,
+  pdftitle={Turnnote User Manual (Version 0.1.0)},
+  pdfauthor={Turnnote Team - CS Group 12}
+]{hyperref}
+
+% Soft Desk Color Palette
+\definecolor{tnInk}{HTML}{1E2438}
+\definecolor{tnMuted}{HTML}{525B76}
+\definecolor{tnAccent}{HTML}{2B6CB0}
+\definecolor{tnAccentDark}{HTML}{1E4E8C}
+\definecolor{tnBgBlue}{HTML}{EBF3FC}
+\definecolor{tnBgPeach}{HTML}{FDF0E6}
+\definecolor{tnBorder}{HTML}{B8C4D8}
+\definecolor{tnWarn}{HTML}{9C4221}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\ui}[1]{\textsf{\textbf{\textcolor{tnInk}{#1}}}}
+\newcommand{\code}[1]{\texttt{\textcolor{tnAccentDark}{#1}}}
+\newcommand{\kbd}[1]{\texttt{\textbf{#1}}}
+
+\newcommand{\tipbox}[2]{%
+  \par\vspace{3pt}%
+  \noindent\fcolorbox{tnBorder}{tnBgBlue}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \small\setstretch{1.15}\textcolor{tnAccentDark}{\textbf{#1}}~#2%
+    }%
+  }\par\vspace{3pt}%
+}
+
+\newcommand{\warnbox}[2]{%
+  \par\vspace{3pt}%
+  \noindent\fcolorbox{tnWarn}{tnBgPeach}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \small\setstretch{1.15}\textcolor{tnWarn}{\textbf{#1}}~#2%
+    }%
+  }\par\vspace{3pt}%
+}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.40em}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\sffamily\color{tnInk}}
+  {\thesection.}{0.45em}{}[\vspace{2pt}{\color{tnBorder}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\sffamily\color{tnAccentDark}}
+  {\thesubsection}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{tnMuted}Turnnote User Manual · Version 0.1.0}
+\fancyhead[R]{\small\sffamily\color{tnMuted}Desktop Guide for macOS \& Windows}
+\fancyfoot[C]{\small\sffamily\color{tnMuted}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{tnBorder}\leaders\hrule height \headrulewidth\hfill}}
+
+\begin{document}
+
+% ============================================================================
+% Header Banner (Page 1)
+% ============================================================================
+\noindent\fcolorbox{tnBorder}{tnBgBlue}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \vspace{4pt}
+    {\LARGE\bfseries\sffamily\color{tnInk} Turnnote User Manual}\\[3pt]
+    {\normalsize\sffamily\color{tnAccentDark} Local-First AI Meeting Assistant for macOS and Windows}\\[5pt]
+    {\small\setstretch{1.15}\color{tnMuted}
+      \textbf{Version:} 0.1.0 \quad|\quad
+      \textbf{Platforms:} macOS (Apple Silicon \& Intel) and Windows (64-bit) \quad|\quad
+      \textbf{Author:} CS Group 12
+    }
+    \vspace{3pt}
+  }%
+}
+\vspace{3pt}
+
+\section{Welcome to Turnnote}
+
+\textbf{Turnnote} helps you stay focused during meetings without losing track of what was agreed. Instead of typing notes while speaking, you record a live meeting (or import an existing audio file), let Turnnote transcribe the speech locally on your computer with timestamps, organize the transcript into structured meeting notes, check decisions and action items directly against the original remarks, and export your finished notes to Markdown.
+
+\textbf{How Turnnote Protects Your Privacy:}
+\begin{itemize}
+  \item \textbf{Audio never leaves your computer:} Speech recognition runs locally on your own device. Your voice recordings are never uploaded to external AI services.
+  \item \textbf{Automatic audio cleanup by default:} Once a recording has been transcribed, Turnnote removes its internal audio copy automatically unless you switch on \ui{Keep audio after transcription}.
+  \item \textbf{You approve every AI request:} Nothing is sent to an online AI service automatically. Before generating notes, Turnnote shows a summary of the destination service, model, and transcript length for your confirmation—or you can use a local \ui{Ollama (local)} service or \ui{Write notes} yourself so no text ever leaves your computer.
+\end{itemize}
+
+\textbf{The Complete Workflow in Five Steps:}
+\begin{enumerate}
+  \item \textbf{Install \& Prepare (Sections~\ref{sec:install} \& \ref{sec:setup}):} Install Turnnote and allow the one-time local speech model download ($\approx 484$\,MB) in the bottom-right corner to complete.
+  \item \textbf{Configure Settings (Section~\ref{sec:setup}):} Choose your interface language (\ui{{\cjkfont 中文}} or \ui{English}), spoken transcription language, and optional AI notes service.
+  \item \textbf{Record or Import Audio (Section~\ref{sec:capture}):} Record your microphone and computer audio during a meeting, or import a \code{.wav}, \code{.mp3}, or \code{.m4a} recording.
+  \item \textbf{Create Meeting Notes (Section~\ref{sec:notes}):} Optionally save focus keywords, then click \ui{Generate notes} (with AI) or \ui{Write notes} (manually).
+  \item \textbf{Check, Edit \& Export (Section~\ref{sec:notes}):} Click any \code{HH:MM:SS} timestamp next to a decision or action item to read the original spoken line, refine the text via \ui{Edit notes}, and click \ui{Export Markdown}.
+\end{enumerate}
+
+\tipbox{Try Turnnote Right Away with Sample Audio:}{%
+  Want to explore the full workflow without joining a live call or setting up a microphone? Open the \ui{Meeting library} on the left, click the \ui{Import audio} icon next to the \ui{Search} bar, and select any audio recording (such as the included English \code{sample-en.wav} or Mandarin \code{sample-zh.wav} files). Turnnote will transcribe it automatically so you can test note generation, timestamp checking, editing, and Markdown export immediately.%
+}
+
+\section{System Requirements and Installation}
+\label{sec:install}
+
+\subsection{System Requirements}
+
+Choose the installer in Table~\ref{tab:requirements} that matches your computer. An internet connection is needed once on first launch to download the local speech recognition model (and whenever you choose to generate notes using an online AI service).
+
+\begin{table}[H]
+\centering
+\caption{Supported Operating Systems and Installer Files}
+\label{tab:requirements}
+\footnotesize
+\singlespacing
+\renewcommand{\arraystretch}{1.26}
+\begin{tabularx}{\textwidth}{@{}L{2.5cm} L{5.4cm} C{2.0cm} Y@{}}
+\toprule
+\textbf{Computer Type} & \textbf{Installer File} & \textbf{File Size} & \textbf{Operating System \& Disk Space} \\
+\midrule
+Mac with Apple Silicon (M1--M4) & \code{Turnnote-0.1.0-macos-arm64.dmg} & 198\,MiB & macOS 14.0 (Sonoma) or newer; at least 1.2\,GB free disk space. \\
+Mac with Intel Processor & \code{Turnnote-0.1.0-macos-x64.dmg} & 215\,MiB & macOS 14.0 (Sonoma) or newer; at least 1.2\,GB free disk space. \\
+Windows PC (64-bit) & \code{Turnnote-0.1.0-windows-x64.exe} & 181\,MiB & Windows 10 (version 22H2) or Windows 11 (64-bit); at least 1.2\,GB free disk space. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Installing on macOS and Windows}
+
+\textbf{On macOS (\code{.dmg}):}
+\begin{enumerate}
+  \item Double-click your downloaded Mac disk image (\code{Turnnote-0.1.0-macos-arm64.dmg} for Apple Silicon, or \code{Turnnote-0.1.0-macos-x64.dmg} for Intel Macs) to mount it.
+  \item Drag \code{Turnnote.app} into your \code{Applications} folder, then \textbf{eject the mounted Turnnote disk image} in Finder. Always open Turnnote from \code{Applications}, not from inside the disk image.
+  \item \emph{First-open security prompt:} If macOS warns that Turnnote cannot be verified because it does not carry a commercial developer signature, open \ui{System Settings $\rightarrow$ Privacy \& Security}, scroll down to the \ui{Security} section, and click \ui{Open Anyway} next to the Turnnote message.
+\end{enumerate}
+
+\textbf{On Windows (\code{.exe}):}
+\begin{enumerate}
+  \item Double-click \code{Turnnote-0.1.0-windows-x64.exe}. If Windows SmartScreen shows a ``Windows protected your PC'' banner, click \ui{More info} and then click \ui{Run anyway}.
+  \item Follow the setup wizard, choose an installation folder if desired, and click \ui{Install}. Once completed, launch \ui{Turnnote} from the Windows Start Menu.
+\end{enumerate}
+
+\textbf{Optional — Verifying Your Download \& Running from Source:}
+\begin{itemize}
+  \item To verify an installer against \code{SHA256SUMS.txt}, run \code{\small shasum -a 256 <file>.dmg} in macOS Terminal, or run the following in Windows PowerShell:\\
+    \code{\small Get-FileHash -Algorithm SHA256 .\textbackslash Turnnote-0.1.0-windows-x64.exe}
+    {\scriptsize
+    \begin{itemize}
+      \item \code{macos-arm64.dmg}: \code{5f3a2851f79703df64d4aee1299c11e0ec7efcfeba8c917d14cd1aae0e6fe3e7}
+      \item \code{macos-x64.dmg}: \code{2d0dfde86daf8004144392ae78a3cb03aaefba3683d4a890a9b892bc3e66196c}
+      \item \code{windows-x64.exe}: \code{03ef55b5dc2bab15d3115163c3f98b5334aafbff6c1f0fb84aa01943d4f35ba4}
+    \end{itemize}}
+  \item If you are running Turnnote from its source folder instead of an installer (requires \textbf{Node.js 24+} and \textbf{Python 3.12}), open a terminal in the source folder, run \code{npm install}, create a Python virtual environment (\code{python3.12 -m venv .venv}), activate it (\code{source .venv/bin/activate} on macOS or \code{.venv\textbackslash Scripts\textbackslash activate} on Windows), install the required Python packages with\\
+    \code{\small pip install -r requirements.txt -r requirements-dev.txt}, and start the app with \code{npm run dev}.
+\end{itemize}
+
+\section{Getting Around the Turnnote Workspace}
+\label{sec:tour}
+
+Figure~\ref{fig:workspace-tour} shows the main Turnnote window right after creating a meeting. Every control is grouped into four clear areas:
+
+\begin{figure}[htbp]
+\centering
+\fcolorbox{tnBorder}{white}{\includegraphics[width=0.84\textwidth]{figures/fig2-audio-setup.png}}
+\caption{Main Turnnote Window Showing the Top Bar, Meeting Library (Left), Meeting Document \& Audio Input Controls (Centre), and Recording Dock (Bottom)}
+\label{fig:workspace-tour}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Top Bar:} On the top-left, click the sidebar icon next to \ui{Turnnote} to show or hide the \ui{Meeting library} (\kbd{Cmd+\textbackslash} / \kbd{Ctrl+\textbackslash}). On the top-right, click the document-lines icon to open or close the \ui{Transcript} panel (\kbd{Cmd+J} / \kbd{Ctrl+J}, shown whenever a meeting is open) and the sliders icon to open \ui{Settings} (\kbd{Cmd+,} / \kbd{Ctrl+,}).
+  \item \textbf{Meeting Library (Left Panel):} Type in \ui{New meeting title} and click \ui{+} to create a new meeting. Below it, use \ui{Search} to find past meetings or click the tray-with-arrow \ui{Import audio} button to create a meeting from an audio file. Drag the right edge of the library to widen or narrow it (double-click the edge to reset its default width).
+  \item \textbf{Meeting Document (Centre Canvas):} Displays the meeting title, date, duration, and current status (such as \ui{Created, not yet recorded}, \ui{Transcribing}, \ui{Transcription complete}, or \ui{Notes ready}). Before recording, it shows your \ui{Microphone} selector and \ui{Include system audio} switch; after transcription, it displays your keywords and five colour-coded note cards. At the bottom of the document sit the \ui{Keep audio after transcription} switch and the \ui{Delete meeting} trash icon.
+  \item \textbf{Bottom Recording Dock \& Right Transcript Panel:} The pill-shaped bar centered at the bottom holds the primary recording action (\ui{Start recording}, \ui{Stop recording} / \ui{Discard recording}, or \ui{Continue recording}) without covering your notes. Clicking the top-right \ui{Transcript} icon or any timestamp in your notes slides open the \ui{Transcript} panel on the right.
+\end{enumerate}
+
+\section{First-Time Setup}
+\label{sec:setup}
+
+\subsection{Preparing the Local Speech Recognition Model}
+
+When you open Turnnote for the first time, a small status card appears in the \textbf{bottom-right corner} of the window (\ui{Downloading transcription model}) and downloads the local speech model ($\approx 484$\,MB) automatically:
+\begin{itemize}
+  \item Progress is shown in percentages and megabytes. If your network connection drops or you close the app early, click \ui{Download} or \ui{Retry} on the card—Turnnote resumes from the bytes already downloaded rather than starting over.
+  \item You can already create meetings, record audio, or import audio while the download is running; Turnnote keeps your recording safely in \ui{Recording saved} and begins transcribing automatically as soon as the download completes. Once ready, the bottom-right card disappears and all future transcription works offline.
+\end{itemize}
+
+\subsection{Configuring Language and AI Notes Services}
+
+Click the sliders icon in the top-right corner (\kbd{Cmd+,} / \kbd{Ctrl+,}) to open \ui{Settings} (Figure~\ref{fig:settings}):
+
+\begin{figure}[htbp]
+\centering
+\fcolorbox{tnBorder}{white}{\includegraphics[width=0.78\textwidth]{figures/fig1-settings-providers.png}}
+\caption{Settings Panel for Switching Interface Language, Configuring Cloud or Local AI Notes Services, Testing Connectivity, and Choosing Transcription Language}
+\label{fig:settings}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Choose Your Interface Language:} At the top of \ui{Settings}, click \ui{{\cjkfont 中文}} or \ui{English} next to \ui{Interface language}. All menus, buttons, and messages switch immediately without restarting or interrupting an active recording.
+  \item \textbf{Choose Your Transcription Language:} At the bottom of \ui{Settings}, set \ui{Transcription language} to \ui{Auto detect} (recommended for general use), \ui{Chinese}, or \ui{English}. This setting controls speech recognition only and is independent of the interface language.
+  \item \textbf{Set Up an AI Notes Service (Optional):} Choose how you want meeting notes generated:
+    \begin{itemize}
+      \item \emph{Online AI Services (\ui{DeepSeek} or \ui{OpenAI}):} Click the service card, pick or enter a \ui{Model} (for example, \code{deepseek-flash} or \code{gpt-4o}), paste your key into \ui{API Key}, and click \ui{Save}. Your key is stored encrypted in your operating system's credential manager and is never shown again in plain text (use \ui{Replace} or \ui{Clear} later if needed). Click \ui{Test connection} to verify your setup—Turnnote confirms \emph{``Connected: ... supports this model. No meeting content was sent.''}
+      \item \emph{On-Device AI Service (\ui{Ollama (local)}):} If you run Ollama locally on your computer (\code{localhost:11434}) with a model such as \code{llama3.1:8b} or \code{qwen2.5:7b}, click \ui{Ollama (local)} (\ui{No key needed}), select or type your installed model name, and click \ui{Test connection}. All note generation stays on your computer.
+      \item \emph{Custom Service (\ui{+ Add a service (OpenAI compatible)}):} Click the dashed button, enter a \ui{Name} and \code{https://.../v1} \ui{URL}, tick \ui{This service requires an API key} if applicable, and click \ui{Save}. Enter a supported model name and click \ui{Use <Service>} to activate it.
+      \item \emph{Working Without AI:} If you do not configure any AI service, you can still record, import audio, get full local transcripts, click \ui{Write notes} to write structured notes yourself, and export Markdown.
+    \end{itemize}
+\end{enumerate}
+
+\section{Recording or Importing a Meeting}
+\label{sec:capture}
+
+Turnnote gives you two ways to bring a meeting into your workspace: \textbf{recording live} or \textbf{importing an audio file}.
+
+\subsection{Method A: Recording a Live Meeting}
+
+\begin{enumerate}
+  \item \textbf{Create a Meeting:} Open the \ui{Meeting library} (\kbd{Cmd+N} / \kbd{Ctrl+N}), type a title into \ui{New meeting title}, and press \kbd{Enter} (or click \ui{+}).
+  \item \textbf{Select Your Audio Sources:} In the audio bar beneath the meeting title:
+    \begin{itemize}
+      \item Choose your \ui{Microphone} from the dropdown menu (click the circular \ui{Refresh devices} button if you just connected a headset).
+      \item Switch \ui{Include system audio} \textbf{On} if you want to capture the voices of remote participants speaking in Zoom, Microsoft Teams, Google Meet, or other apps on your computer.
+      \item \emph{Granting macOS System Audio Access:} On Windows 10/11, system audio works automatically. On macOS, capturing system audio requires \ui{Screen \& System Audio Recording} permission. If it has not been granted yet, Turnnote displays a notice right under the switch with an \ui{Open System Settings} button—enable Turnnote there, then \textbf{quit and reopen Turnnote once} so macOS applies the permission. (If you start recording without it, Turnnote warns you and still records your microphone.)
+    \end{itemize}
+  \item \textbf{Decide Whether to Keep the Audio File:} If you want Turnnote to keep the recorded audio file after transcription finishes, turn \ui{Keep audio after transcription} \textbf{On} at the bottom of the page before stopping the recording.
+  \item \textbf{Confirm Participant Consent \& Record:} Click the rose-coloured \ui{Start recording} button in the bottom dock. Read the \ui{Before recording} reminder (Figure~\ref{fig:recording-consent}), inform everyone in the meeting, and click \ui{Everyone informed --- record}.
+  \item \textbf{Stop or Discard:} While recording, a large timer shows elapsed time (switching or deleting meetings is locked while recording is active). When the discussion ends, click \ui{Stop recording}: Turnnote saves the audio (\ui{Recording saved}) and starts local transcription automatically (\ui{Transcribing} $\rightarrow$ \ui{Transcription complete}). If you want to throw away a test recording instead, click \ui{Discard recording} and confirm \ui{Discard and record again}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\fcolorbox{tnBorder}{white}{\includegraphics[width=0.75\textwidth]{figures/fig3-recording-consent.png}}
+\caption{Participant-Consent Reminder Displayed Before Live Recording Begins}
+\label{fig:recording-consent}
+\end{figure}
+
+\textbf{Continuing a Meeting After a Break (Multi-Part Recording):}
+You can record additional parts in the same meeting even after transcription or note generation has finished. Open the meeting, click \ui{Continue recording} in the bottom dock, and confirm \ui{Everyone informed --- continue}. When you stop, the new part is transcribed and appended to the end of your existing transcript with continuous timestamps. (If you already had notes and the new recording contains speech, Turnnote displays a yellow notice letting you know you can click \ui{Regenerate notes} to include the new remarks while keeping your earlier version.)
+
+\subsection{Method B: Importing an Existing Audio File}
+
+\begin{enumerate}
+  \item Open the \ui{Meeting library} (\kbd{Cmd+\textbackslash} / \kbd{Ctrl+\textbackslash}) and click the \ui{Import audio} icon button (tray with downward arrow) next to the \ui{Search} field.
+  \item Select any \code{.wav}, \code{.mp3}, or \code{.m4a} audio file (up to 2\,GB) on your computer.
+  \item Turnnote creates a new meeting named after the file, leaves your original audio file untouched in its original folder, and begins local transcription automatically.
+\end{enumerate}
+
+\subsection{Viewing, Cancelling, or Retrying the Transcript}
+
+Click the \ui{Transcript} icon in the top-right bar (\kbd{Cmd+J} / \kbd{Ctrl+J}) at any time to open the \ui{Transcript} panel on the right. While transcription is running, a progress bar updates from \code{0\%} to \code{100\%}. If you need to stop early, click \ui{Cancel transcription}: Turnnote stops immediately and keeps your saved audio so you can click \ui{Transcribe again} later.
+
+\section{Creating, Checking, Editing, and Exporting Notes}
+\label{sec:notes}
+
+\subsection{Guiding Notes with Keywords and Confirming AI Generation}
+
+Once the meeting status shows \ui{Transcription complete}, you can turn the transcript into structured notes:
+\begin{enumerate}
+  \item \textbf{Add Focus Keywords (Optional):} Type important topics or names (such as \emph{Beta release} or \emph{Pricing}) into \ui{+ Keyword}, press \kbd{Enter}, and click \ui{Save keywords} (up to 50 keywords). Keywords tell the AI which discussions to cover in greater detail; if a keyword was never spoken in the meeting, it will not be added to the notes. \emph{Note:} Always click \ui{Save keywords} (or remove unsaved drafts) before generating—Turnnote pauses the \ui{Generate notes} button while keyword edits are unsaved so your request always uses your confirmed keywords.
+  \item \textbf{Generate with AI (or Write Manually):}
+    \begin{itemize}
+      \item Click \ui{Generate notes}. Turnnote opens a confirmation dialog (\ui{Send meeting content to <Service>?}, shown in Figure~\ref{fig:outbound-consent}, or \ui{Generate notes with Ollama (local)?}) summarizing the service, model, destination address, number of transcript segments and keywords, and the \ui{No audio} badge. Click \ui{Send and generate}. Long meetings are automatically processed in sections and combined into one cohesive note.
+      \item Prefer not to use AI? Click \ui{Write notes} beneath \emph{``No notes yet''} to open a blank structured note editor right away.
+    \end{itemize}
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\fcolorbox{tnBorder}{white}{\includegraphics[width=0.75\textwidth]{figures/fig4-outbound-consent.png}}
+\caption{Sending Summary Dialog Confirming Destination, Counts, and Audio Exclusion Before AI Generation}
+\label{fig:outbound-consent}
+\end{figure}
+
+\subsection{Reading the Five Note Cards and Checking Original Speech}
+
+Completed notes appear as five colour-coded cards designed for fast post-meeting verification alongside the right-hand \ui{Transcript} panel (Figure~\ref{fig:note-review}):
+\begin{itemize}
+  \item \textbf{Summary (Blue):} Concise overview of the main discussion.
+  \item \textbf{Key topics (Mint):} Topic tags summarizing what was covered.
+  \item \textbf{Decisions (Peach):} Agreed conclusions, each accompanied by a clickable blue \code{HH:MM:SS} timestamp button (or \ui{No source} if summarized across general context).
+  \item \textbf{Open questions (Rose):} Questions left unresolved at the end of the meeting.
+  \item \textbf{Action items (Sand):} Follow-up tasks listing \ui{Owner}, \ui{Due date} (shown honestly as \ui{Unspecified} whenever no person or deadline was explicitly named in the transcript), and a clickable \code{HH:MM:SS} timestamp button.
+\end{itemize}
+
+\textbf{Jumping Between Notes and Transcript:} Click any blue \code{HH:MM:SS} button next to a Decision or Action item—Turnnote opens the \ui{Transcript} panel on the right and highlights the exact line spoken at that timestamp (such as \code{00:00:02} in Figure~\ref{fig:note-review}). Hovering your pointer over a transcript line also highlights every note item linked to it.
+
+\begin{figure}[htbp]
+\centering
+\fcolorbox{tnBorder}{white}{\includegraphics[width=0.82\textwidth]{figures/fig5-note-review-transcript.png}}
+\caption{Five Colour-Coded Note Cards Linked to the Highlighted \texttt{00:00:02} Line in the Transcript Panel}
+\label{fig:note-review}
+\end{figure}
+
+\subsection{Editing Notes, Regenerating, and Exporting to Markdown}
+
+\begin{itemize}
+  \item \textbf{Edit Notes:} Click \ui{Edit notes} in the toolbar above the cards to open the structured editor (Figure~\ref{fig:editor}). Edit the summary, add or remove topics, decisions, open questions, or action items (leave \ui{Owner} or \ui{Due date} blank to display \ui{Unspecified}), and click \ui{Save notes} (or \ui{Cancel editing}). Turnnote saves each edit as a new version (\ui{Edited by you · Version 2}) and protects your draft from being overwritten if another update finishes in the background.
+  \item \textbf{Regenerate Notes:} After changing keywords or recording additional audio, click \ui{Regenerate notes} and confirm \ui{Send and regenerate}. Turnnote creates a new version while preserving your previous version if anything fails.
+  \item \textbf{Export to Markdown:} When you are not actively editing, click \ui{Export Markdown} in the note toolbar and pick a save location. Turnnote saves a clean \code{.md} file matching the exact reviewed version on screen (including timestamps, owners, and due dates), ready for Obsidian, Notion, GitHub, email, or team documentation.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\fcolorbox{tnBorder}{white}{\includegraphics[width=0.78\textwidth]{figures/fig6-library-editor.png}}
+\caption{Structured Note Editor Open Alongside the Meeting Library Sidebar}
+\label{fig:editor}
+\end{figure}
+
+\clearpage
+\section{Managing Meetings, Shortcuts, and Troubleshooting}
+\label{sec:manage}
+
+\subsection{Searching, Renaming, Keeping Audio, and Deleting Meetings}
+
+\begin{itemize}
+  \item \textbf{Search Titles \& Spoken Words:} Press \kbd{Cmd+K} (\kbd{Ctrl+K} on Windows) and type into \ui{Search} in the \ui{Meeting library}. Turnnote matches both \textbf{meeting titles} and \textbf{words spoken inside transcripts}.
+  \item \textbf{Rename a Meeting:} Double-click the meeting title at the top of the page (or click the pencil icon beside it), enter the new title, and click \ui{Save title} (or press \kbd{Esc} to cancel).
+  \item \textbf{Manage Audio Retention:} The \ui{Keep audio after transcription} switch at the bottom of a meeting defaults to \textbf{Off}. Turn it \textbf{On} before transcription completes to retain the audio copy; switching it back \textbf{Off} later deletes the retained audio file while keeping your transcript and notes.
+  \item \textbf{Delete a Meeting:} Click the trash icon at the bottom-right of the meeting page and click \ui{Delete meeting records} in the confirmation dialog. Turnnote permanently deletes the meeting's transcript, notes, and any kept local audio from your computer (and reminds you if transcript text was previously sent to an online AI service).
+\end{itemize}
+
+\subsection{Keyboard Shortcuts and Local Storage Folders}
+
+\begin{table}[H]
+\centering
+\caption{Keyboard Shortcuts and Local Data Locations}
+\label{tab:shortcuts}
+\footnotesize
+\singlespacing
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}L{3.1cm} L{4.3cm} Y@{}}
+\toprule
+\textbf{Shortcut (Mac / Win)} & \textbf{What It Does} & \textbf{Where Turnnote Stores Local Data} \\
+\midrule
+\kbd{Cmd+N} / \kbd{Ctrl+N} & Open Library \& start a new meeting & \textbf{macOS folder:} \code{\textasciitilde/Library/Application Support/Turnnote/} \\
+\kbd{Cmd+K} / \kbd{Ctrl+K} & Open Library \& jump to Search & \textbf{Windows folder:} \code{\%APPDATA\%\textbackslash Turnnote\textbackslash} \\
+\kbd{Cmd+\textbackslash} / \kbd{Ctrl+\textbackslash} & Show or hide Meeting library & \textbf{Meetings \& settings:} \code{turnnote.db} \\
+\kbd{Cmd+J} / \kbd{Ctrl+J} & Show or hide Transcript panel & \textbf{Encrypted API keys:} \code{credentials.json} \\
+\kbd{Cmd+,} / \kbd{Ctrl+,} & Open Settings & \textbf{Speech models \& audio:} \code{models/} and \code{audio/} \\
+\kbd{Esc} & Close open dialog without changes & \textbf{Diagnostic log:} \code{logs/turnnote.log} (contains no meeting text or keys) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Troubleshooting and Uninstalling Turnnote}
+
+\begin{table}[H]
+\centering
+\caption{Troubleshooting Common On-Screen Messages}
+\label{tab:troubleshooting}
+\footnotesize
+\singlespacing
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}L{4.1cm} L{4.2cm} Y@{}}
+\toprule
+\textbf{What You See} & \textbf{Why It Happens} & \textbf{How to Fix It} \\
+\midrule
+\emph{The transcription model is not ready...} & The one-time local speech model download is still in progress or paused. & Keep Turnnote connected to the internet, or click \ui{Download} / \ui{Retry} on the bottom-right card. Transcription starts automatically when finished. \\
+\emph{System audio needs Screen \& System Audio Recording access} & macOS has not yet been given permission to capture computer audio. & Click \ui{Open System Settings} below the switch, enable Turnnote, then \textbf{quit and reopen Turnnote}. \\
+\emph{Processing was interrupted. Your saved data is still available.} & On macOS, Turnnote was reopened while the previous session was still finishing closing. & Press \kbd{Cmd+Q} to quit, wait 1--2 seconds until the small dot under the Turnnote icon in your macOS Dock disappears, then reopen Turnnote. \\
+Transcription finishes with \emph{No transcript yet} & The selected microphone was muted, disconnected, or recorded only silence. & Pick the active microphone under \ui{Audio input} and test with spoken words; turn on \ui{Keep audio after transcription} when testing a new headset. \\
+\emph{The selected AI service rejected this API key} / \emph{returned invalid notes} & The API key or URL is incorrect, or a very small local model did not return structured notes. & Open \ui{Settings}, verify your key and URL with \ui{Test connection}, or choose \code{deepseek-flash}, \code{gpt-4o-mini}, or an 8B+ local Ollama model (\code{llama3.1:8b} / \code{qwen2.5:7b}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\warnbox{Uninstalling Turnnote:}{%
+  On \textbf{Windows}, open \ui{Settings $\rightarrow$ Apps $\rightarrow$ Installed apps}, find \ui{Turnnote}, and choose \ui{Uninstall}. On \textbf{macOS}, quit Turnnote and drag \code{Turnnote.app} from \code{Applications} to the Bin. Uninstalling the app leaves your saved meetings and downloaded speech models untouched in the local data folder listed in Table~\ref{tab:shortcuts}; delete that folder manually only if you want to permanently remove all local data.%
+}
+
+\end{document}
