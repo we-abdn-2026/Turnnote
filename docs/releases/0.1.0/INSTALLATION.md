@@ -1,6 +1,6 @@
 # Installation and verification
 
-Use a test account or disposable profile with no existing Turnnote installation or meetings. Record the operating system, CPU architecture, filename and SHA-256 before testing. Use the installer that matches the machine.
+Use a test account or disposable profile with no existing Turnnote installation or meetings. Record the operating system, CPU architecture, filename and SHA-256 before testing. Use the installer that matches the machine. For an illustrated end-user walkthrough of all features and settings, see [Turnnote_User_Manual.pdf](Turnnote_User_Manual.pdf).
 
 Check the [tested environments](VALIDATION.md#compatibility-review) first. Neither Mac architecture has a verified macOS 13 transcription path. Use the included speech fixture in an offline review bundle only after the model is available.
 
@@ -35,11 +35,11 @@ Run the EXE under the test account. Choose an unused directory and start Turnnot
 
 ## First run
 
-1. Open Settings. Select the interface language and prepare the speech model. Allow time and storage for the first download. The tiny model used in CI is a separate test fixture.
-2. Import a non-sensitive WAV, MP3 or M4A file. The repository includes [an English WAV](https://github.com/we-abdn-2026/Turnnote/blob/5e4ae3fc4735fb9e1cf2afa2bf3d955070baad57/tests/fixtures/sample-en.wav). Check the timestamped transcript against the audio.
-3. If testing recording, use consenting participants and grant only the requested input permissions. Check microphone and system audio separately. Keep an independent copy of important test material.
-4. To test notes, choose an approved local service or configure your own provider in Settings. Check the destination and possible charges before confirming a request. Leave this step unverified if credentials or approval are unavailable.
-5. Review names, decisions and dates against the transcript. Edit and save the note, export Markdown, quit and reopen the app. Verify the saved meeting and exported file.
+1. Open Settings. Select the interface language (`中文` or `English`) and prepare the speech model. Allow time and storage (~550 MB free margin) for the first download. The tiny model used in CI is a separate test fixture.
+2. Import a non-sensitive WAV, MP3 or M4A file. The repository includes self-recorded [English (`sample-en.wav`)](https://github.com/we-abdn-2026/Turnnote/blob/5e4ae3fc4735fb9e1cf2afa2bf3d955070baad57/tests/fixtures/sample-en.wav) and [Chinese (`sample-zh.wav`)](https://github.com/we-abdn-2026/Turnnote/blob/5e4ae3fc4735fb9e1cf2afa2bf3d955070baad57/tests/fixtures/sample-zh.wav) fixtures (also placed under `Supporting-Files/` in the offline evaluation bundle). Check the timestamped transcript against the audio.
+3. If testing recording, use consenting participants and grant only the requested input permissions. Check microphone and system audio separately (on macOS, granting Screen & System Audio Recording requires quitting and reopening Turnnote once). Keep an independent copy of important test material, or enable `Keep audio after transcription` before transcription finishes.
+4. To test AI notes, either select `Ollama (local)` (`http://localhost:11434/v1`, no API key or external transmission) or configure an approved provider (`DeepSeek`, `OpenAI`, or custom HTTPS endpoint) in Settings and run `Test connection`. Check the destination and possible charges before confirming a request. If no LLM service or credential is available, click `Write notes` to verify the structured editor and Markdown export offline.
+5. Review names, decisions and dates against the transcript using the `HH:MM:SS` source timecode pills. Edit and save the note, export Markdown, quit completely (on macOS, wait 1–2 seconds until the Dock running indicator clears so `before-quit` worker teardown finishes) and reopen the app. Verify the saved meeting and exported file.
 6. Remove only the test copy. Use Windows Installed Apps or move the copied Mac app to the Bin. Check that the test app is gone and unrelated files are intact. Record whether test data remains. Never remove existing user profiles as part of this test.
 
 Report the first failing step, expected and observed results, OS version and architecture. Redact credentials, account names, local paths and meeting content before sharing evidence.
