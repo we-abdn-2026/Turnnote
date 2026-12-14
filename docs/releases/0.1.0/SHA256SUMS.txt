@@ -1,0 +1,3 @@
+5f3a2851f79703df64d4aee1299c11e0ec7efcfeba8c917d14cd1aae0e6fe3e7  Installers/Turnnote-0.1.0-macos-arm64.dmg
+2d0dfde86daf8004144392ae78a3cb03aaefba3683d4a890a9b892bc3e66196c  Installers/Turnnote-0.1.0-macos-x64.dmg
+03ef55b5dc2bab15d3115163c3f98b5334aafbff6c1f0fb84aa01943d4f35ba4  Installers/Turnnote-0.1.0-windows-x64.exe
