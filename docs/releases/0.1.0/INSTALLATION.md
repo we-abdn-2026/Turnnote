@@ -2,9 +2,11 @@
 
 Use a test account or disposable profile with no existing Turnnote installation or meetings. Record the operating system, CPU architecture, filename and SHA-256 before testing. Use the installer that matches the machine.
 
+Check the [tested environments](VALIDATION.md#compatibility-review) first. Neither Mac architecture has a verified macOS 13 transcription path. Use the included speech fixture in an offline review bundle only after the model is available.
+
 ## Check the download
 
-1. Extract the selected DMG or EXE from its Actions ZIP. The [archive hashes](VALIDATION.md#archive-integrity) apply to the original ZIP.
+1. For an offline bundle, use the file in `Installers/`. For an Actions download, extract the selected DMG or EXE from its ZIP. The [archive hashes](VALIDATION.md#archive-integrity) apply to the original ZIP.
 2. Compare the installer digest below with the same filename in [SHA256SUMS.txt](SHA256SUMS.txt). Stop on any mismatch. Download a fresh copy from the recorded run. A matching hash verifies the bytes against the record. It cannot establish publisher identity.
 3. If the operating system blocks the unsigned build, record the warning and stop. Keep system protections enabled and request an approved build.
 

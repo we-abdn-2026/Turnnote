@@ -29,6 +29,34 @@ The first column links to the platform job. The last column links to its time-li
 - The packaged worker processed the English fixture with a pinned [tiny model](https://huggingface.co/Systran/faster-whisper-tiny/tree/d90ca5fe260221311c53c58e660288d3deb8d356) and no Python on its search path. Each real-model report recorded 16,981 ms of audio, two segments and English as the detected language. This checks integration only. It provides no accuracy or long-meeting benchmark.
 - Each archive includes normal and negative `packaging-validation.json` reports and a `turnnote-asr-validation.json` report. The directory ending in `-failure` holds the intentional negative control.
 
+## Compatibility review
+
+**Hold approval for the advertised minimum versions.** The desktop application and the transcription worker load different native libraries. Checking only the app metadata misses a deployment target mismatch.
+
+| Component | Apple Silicon | Intel Mac |
+| --- | --- | --- |
+| App Info.plist and Electron framework | 13.0 | 13.0 |
+| NumPy multiarray extension | 14.0 | 14.0 |
+| PyAV core extension | 14.0 | 11.0 |
+| ONNX Runtime library | 14.0 | 13.3 |
+
+These are build targets read from the packaged files. They establish a compatibility risk without demonstrating a crash. The successful macOS 15 CI runs do not exercise 13 or 14. Windows Server 2025 likewise does not establish Windows 10 22H2 or Windows 11 desktop support. Verify launch, a non-empty transcript from known speech, restart and removal on the claimed desktop targets before approval.
+
+To repeat on each extracted Mac bundle, open a terminal in the folder containing Turnnote.app. Read the per-architecture `minos` values, keeping the slice matching the installer.
+
+```sh
+app=Turnnote.app/Contents
+plutil -extract LSMinimumSystemVersion raw "$app/Info.plist"
+otool -l "$app/Frameworks/Electron Framework.framework/Versions/A/Electron Framework" | grep -A3 LC_BUILD_VERSION
+for file in "$app"/Resources/asr-worker/_internal/numpy/_core/_multiarray_umath*.so \
+            "$app"/Resources/asr-worker/_internal/av/_core.abi3.so \
+            "$app"/Resources/asr-worker/_internal/onnxruntime/capi/libonnxruntime.*.dylib
+do
+  printf '%s\n' "$file"
+  otool -l "$file" | grep -A3 LC_BUILD_VERSION
+done
+```
+
 ## Archive integrity
 
 These digests cover complete Actions ZIP files. For the DMG and EXE files use [SHA256SUMS.txt](SHA256SUMS.txt).
@@ -38,6 +66,8 @@ These digests cover complete Actions ZIP files. For the DMG and EXE files use [S
 | turnnote-windows-x64 | 285830403 | `f27a8d18a324a8d560ad3408109b6fe38442ca4090ce0635ffae70fbb417aaaa` |
 | turnnote-macos-arm64 | 282367281 | `e6d30fe88ee9678a6d65261e27ef60d9020ebf39c05c859776f7f52b92453847` |
 | turnnote-macos-x64 | 314405792 | `9be4d5ac46b9ed0b93898fc1e7394acd8e407f01dac26aee7b54fff2fb0c4900` |
+
+On 14 December all three artifact IDs remained downloadable according to GitHub metadata. The original ZIP hashes were rechecked. All three installer payloads matched the offline copies byte for byte. The nine CI reports (normal startup, missing worker and speech inference per platform) matched their retained JSON contents.
 
 ## Independent checks
 
@@ -60,6 +90,7 @@ The earlier command-line session could not mount the image and the extracted des
 3. During quit/reopen attempts the library showed an interruption notice. Reload did not resolve it. After confirming process exit and starting the installed copy again, English was still selected. Both timestamps and segment texts matched the pre-exit transcript. The interface was restored to Chinese.
 4. Save a manual summary for the sample meeting and export Markdown. The exported summary matched the saved text. AI generation was not tested.
 5. In a separate meeting with system audio disabled, the UI initially indicated recording while Stop was disabled and the WAV file remained at 44 bytes for over a minute. After exiting, that meeting showed a recording failure. The system microphone switch was on when checked. A new microphone-only meeting recorded for about 29 seconds. The WAV grew during capture, Stop worked and transcription finished, but the transcript panel was empty. Speech input was uncontrolled. Repeat with a known spoken phrase before accepting live speech recognition. The sample meeting still contained its manual summary and both transcript segments after restart.
+6. Compare the extracted arm64 bundle with the installed app by relative path, SHA-256 for 525 files and link target for 36 symlinks. All matched. A disposable duplicate was copied, verified and removed. The installed bundle remained identical. This checks file removal only. Clean-profile uninstall and data retention remain untested.
 
 ## Reproduce the file checks
 
@@ -73,4 +104,4 @@ hdiutil verify Installers/Turnnote-0.1.0-macos-x64.dmg
 
 To check extracted application contents from the pinned source checkout with dependencies installed, run `node scripts/verify-package-contents.mjs "<app-directory>"` for each Mac .app and the extracted Windows directory containing resources. The [workflow](https://github.com/we-abdn-2026/Turnnote/blob/5e4ae3fc4735fb9e1cf2afa2bf3d955070baad57/.github/workflows/packaging-validation.yml) specifies the native build, installation, negative control and real-model commands.
 
-Follow the [device checklist](INSTALLATION.md) before extending the support statement. Track failures against [#52](https://github.com/we-abdn-2026/Turnnote/issues/52). A closed tracking task alone cannot verify a particular OS, CPU or uninstall path.
+Follow the [device checklist](INSTALLATION.md) before extending the support statement.

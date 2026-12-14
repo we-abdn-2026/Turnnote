@@ -1,6 +1,7 @@
 # Turnnote 0.1.0 · Candidate for internal evaluation
 
-**Review pending · 14 December 2026**
+**Internal evaluation only · Release on hold · 14 December 2026**
+
 [Issue #56](https://github.com/we-abdn-2026/Turnnote/issues/56) · [Source revision](https://github.com/we-abdn-2026/Turnnote/tree/5e4ae3fc4735fb9e1cf2afa2bf3d955070baad57) · [Packaging run](https://github.com/we-abdn-2026/Turnnote/actions/runs/47631005880)
 
 This build records or imports meeting audio, transcribes it locally, and lets you check, edit and export meeting notes. It supports multi-part recording and remembers the selected interface language (English or Chinese). Cloud note generation sends transcript text and saved keywords to the selected service after confirmation.
@@ -13,7 +14,7 @@ This build records or imports meeting audio, transcribes it locally, and lets yo
 | Intel Mac | Turnnote-0.1.0-macos-x64.dmg | 225,881,338 |
 | Windows x64 | Turnnote-0.1.0-windows-x64.exe | 189,754,853 |
 
-The team targets macOS 13+ and Windows 10 22H2+ x64. The [test evidence](VALIDATION.md) identifies the environments actually exercised. These unsigned test packages require review before distribution. See [known issues](KNOWN_ISSUES.md) before opening an installer.
+The project targets macOS 13+ and Windows 10 22H2+ x64. This candidate has narrower evidence. Both Mac installers include speech components built for macOS 14.0. Do not claim macOS 13 compatibility. Windows Server results leave Windows 10 and 11 desktop support unconfirmed. See the [compatibility review](VALIDATION.md#compatibility-review). These unsigned test packages require review before distribution. See [known issues](KNOWN_ISSUES.md) before opening an installer.
 
 ## Obtain the build
 
